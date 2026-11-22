@@ -1,197 +1,12 @@
+// Sounds and sprites.
 string strXenMinionSoundCreate = "debris/beamstart7.wav";
 
-// Precache strings for monsters. (Yawn)
-
-// Houndeye.
-    // Models/Sprites.
-    string strHoundeyeModel = "models/houndeye.mdl";
-    string strHoundeyeSpriteShockwave = "sprites/shockwave.spr";
-    string strHoundeyeSoundAlert1 = "houndeye/he_alert1.wav";
-    string strHoundeyeSoundAlert2 = "houndeye/he_alert2.wav";
-    string strHoundeyeSoundAlert3 = "houndeye/he_alert3.wav";
-    string strHoundeyeSoundAttack1 = "houndeye/he_attack1.wav";
-    string strHoundeyeSoundAttack2 = "houndeye/he_attack2.wav";
-    string strHoundeyeSoundAttack3 = "houndeye/he_attack3.wav";
-    string strHoundeyeSoundBlast1 = "houndeye/he_blast1.wav";
-    string strHoundeyeSoundBlast2 = "houndeye/he_blast2.wav";
-    string strHoundeyeSoundBlast3 = "houndeye/he_blast3.wav";
-    string strHoundeyeSoundDie1 = "houndeye/he_die1.wav";
-    string strHoundeyeSoundDie2 = "houndeye/he_die2.wav";
-    string strHoundeyeSoundDie3 = "houndeye/he_die3.wav";
-    string strHoundeyeSoundHunt1 = "houndeye/he_hunt1.wav";
-    string strHoundeyeSoundHunt2 = "houndeye/he_hunt2.wav";
-    string strHoundeyeSoundHunt3 = "houndeye/he_hunt3.wav";
-    string strHoundeyeSoundHunt4 = "houndeye/he_hunt4.wav";
-    string strHoundeyeSoundIdle1 = "houndeye/he_idle1.wav";
-    string strHoundeyeSoundIdle2 = "houndeye/he_idle2.wav";
-    string strHoundeyeSoundIdle3 = "houndeye/he_idle3.wav";
-    string strHoundeyeSoundIdle4 = "houndeye/he_idle4.wav";
-    string strHoundeyeSoundPain1 = "houndeye/he_pain1.wav";
-    string strHoundeyeSoundPain2 = "houndeye/he_pain2.wav";
-    string strHoundeyeSoundPain3 = "houndeye/he_pain3.wav";
-    string strHoundeyeSoundPain4 = "houndeye/he_pain4.wav";
-    string strHoundeyeSoundPain5 = "houndeye/he_pain5.wav";
-
-// Pitdrone.
-    // Models/Sprites.
-    string strPitdroneModel = "models/pit_drone.mdl";
-    string strPitdroneModelGibs = "models/pit_drone_gibs.mdl";
-    string strPitdroneModelSpike = "models/pit_drone_spike.mdl";
-
-    // Sounds.
-    string strPitdroneSpikeTrail = "sprites/spike_trail.spr";
-    string strPitdroneSoundAttackSpike1 = "pitdrone/pit_drone_attack_spike1.wav";
-    string strPitdroneSoundAlert1 = "pitdrone/pit_drone_alert1.wav";
-    string strPitdroneSoundAlert2 = "pitdrone/pit_drone_alert2.wav"; 
-    string strPitdroneSoundAlert3 = "pitdrone/pit_drone_alert3.wav"; 
-    string strPitdroneSoundIdle1 = "pitdrone/pit_drone_idle1.wav";
-    string strPitdroneSoundIdle2 = "pitdrone/pit_drone_idle2.wav";
-    string strPitdroneSoundIdle3 = "pitdrone/pit_drone_idle3.wav";
-    string strPitdroneSoundDie1 = "pitdrone/pit_drone_die1.wav";
-    string strPitdroneSoundDie2 = "pitdrone/pit_drone_die2.wav";
-    string strPitdroneSoundDie3 = "pitdrone/pit_drone_die3.wav";
-    string strPitdroneSoundBite2 = "bullchicken/bc_bite2.wav";
-    string strPitdroneSoundPain1 = "pitdrone/pit_drone_pain1.wav";
-    string strPitdroneSoundPain2 = "pitdrone/pit_drone_pain2.wav";
-    string strPitdroneSoundPain3 = "pitdrone/pit_drone_pain3.wav";
-    string strPitdroneSoundPain4 = "pitdrone/pit_drone_pain4.wav";
-    string strPitdroneSoundMelee1 = "pitdrone/pit_drone_melee_attack1.wav";
-    string strPitdroneSoundMelee2 = "pitdrone/pit_drone_melee_attack2.wav";
-    string strPitdroneSoundEat = "pitdrone/pit_drone_eat.wav";
-
-// Bullsquid
-    // Models/Sprites.
-    string strBullsquidModel = "models/bullsquid.mdl";
-    string strBullsquidSpriteTinyspit = "sprites/tinyspit.spr";
-    string strBullsquidSpriteBigspit = "sprites/bigspit.spr";
-
-    // Sounds.
-    string strBullsquidAcid1 = "bullchicken/bc_acid1.wav";
-    string strBullsquidAcid2 = "bullchicken/bc_acid2.wav";
-    string strBullsquidAttack1 = "bullchicken/bc_attack1.wav";
-    string strBullsquidAttack2 = "bullchicken/bc_attack2.wav";
-    string strBullsquidAttack3 = "bullchicken/bc_attack3.wav";
-    string strBullsquidAttackGrowl = "bullchicken/bc_attackgrowl.wav";
-    string strBullsquidAttackGrowl2 = "bullchicken/bc_attackgrowl2.wav";
-    string strBullsquidAttackGrowl3 = "bullchicken/bc_attackgrowl3.wav";
-    string strBullsquidBite1 = "bullchicken/bc_bite1.wav";
-    string strBullsquidBite2 = "bullchicken/bc_bite2.wav";
-    string strBullsquidBite3 = "bullchicken/bc_bite3.wav";
-    string strBullsquidDie1 = "bullchicken/bc_die1.wav";
-    string strBullsquidDie2 = "bullchicken/bc_die2.wav";
-    string strBullsquidDie3 = "bullchicken/bc_die3.wav";
-    string strBullsquidIdle1 = "bullchicken/bc_idle1.wav";
-    string strBullsquidIdle2 = "bullchicken/bc_idle2.wav";
-    string strBullsquidIdle3 = "bullchicken/bc_idle3.wav";
-    string strBullsquidIdle4 = "bullchicken/bc_idle4.wav";
-    string strBullsquidIdle5 = "bullchicken/bc_idle5.wav";
-    string strBullsquidSoundPain1 = "bullchicken/bc_pain1.wav";
-    string strBullsquidSoundPain2 = "bullchicken/bc_pain2.wav";
-    string strBullsquidSoundPain3 = "bullchicken/bc_pain3.wav";
-    string strBullsquidSoundPain4 = "bullchicken/bc_pain4.wav";
-    string strBullsquidSpithit1 = "bullchicken/bc_spithit1.wav";
-    string strBullsquidSpithit2 = "bullchicken/bc_spithit2.wav";
-    string strBullsquidSpithit3 = "bullchicken/bc_spithit3.wav";
-
-// Shocktrooper.
-    // Models/Sprites.
-    string strShocktrooperModel = "models/strooper.mdl";
-    string strShocktrooperModelGibs = "models/strooper_gibs.mdl";
-    string strShocktrooperSpriteMuzzleshock = "sprites/muzzle_shock.spr";
-
-    // Sounds.
-    string strShocktrooperBlis = "shocktrooper/blis.wav";
-    string strShocktrooperDit = "shocktrooper/dit.wav";
-    string strShocktrooperDup = "shocktrooper/dup.wav";
-    string strShocktrooperGa = "shocktrooper/ga.wav";
-    string strShocktrooperHyu = "shocktrooper/hyu.wav";
-    string strShocktrooperKa = "shocktrooper/ka.wav";
-    string strShocktrooperKiml = "shocktrooper/kiml.wav";
-    string strShocktrooperKss = "shocktrooper/kss.wav";
-    string strShocktrooperKu = "shocktrooper/ku.wav";
-    string strShocktrooperKur = "shocktrooper/kur.wav";
-    string strShocktrooperKyur = "shocktrooper/kyur.wav";
-    string strShocktrooperMub = "shocktrooper/mub.wav";
-    string strShocktrooperPuh = "shocktrooper/puh.wav";
-    string strShocktrooperPur = "shocktrooper/pur.wav";
-    string strShocktrooperRas = "shocktrooper/ras.wav";
-    string strShocktrooperThirv = "shocktrooper/thirv.wav";
-    string strShocktrooperWirt = "shocktrooper/wirt.wav";
-    string strShocktrooperFire = "shocktrooper/shock_fire.wav";
-    string strShocktrooperAttack = "shocktrooper/shock_trooper_die1.wav";
-    string strShocktrooperDie1 = "shocktrooper/shock_trooper_die1.wav";
-    string strShocktrooperDie2 = "shocktrooper/shock_trooper_die2.wav";
-    string strShocktrooperDie3 = "shocktrooper/shock_trooper_die3.wav";
-    string strShocktrooperDie4 = "shocktrooper/shock_trooper_die4.wav";
-    string strShocktrooperPain1 = "shocktrooper/shock_trooper_pain1.wav";
-    string strShocktrooperPain2 = "shocktrooper/shock_trooper_pain2.wav";
-    string strShocktrooperPain3 = "shocktrooper/shock_trooper_pain3.wav";
-    string strShocktrooperPain4 = "shocktrooper/shock_trooper_pain4.wav";
-    string strShocktrooperPain5 = "shocktrooper/shock_trooper_pain5.wav";
-
-/*
-// Alien Grunt (Friendly). DISABLED FOR NOW.
-    // Models/Sprites.
-    string strAlienGruntModel = "models/agruntf.mdl";
-    string strAlienGruntModelGibs = "models/fleshgibs.mdl";
-    string strAlienGruntMuzzleFlash = "sprites/muz4.spr";
-
-    // Sounds.
-    string strAlienGruntSoundIdle1 = "agrunt/ag_idle1.wav";
-    string strAlienGruntSoundIdle2 = "agrunt/ag_idle2.wav";
-    string strAlienGruntSoundIdle3 = "agrunt/ag_idle3.wav";
-    string strAlienGruntSoundIdle4 = "agrunt/ag_idle4.wav";
-    string strAlienGruntSoundDie1 = "agrunt/ag_die1.wav";
-    string strAlienGruntSoundDie4 = "agrunt/ag_die4.wav";
-    string strAlienGruntSoundDie5 = "agrunt/ag_die5.wav";
-    string strAlienGruntSoundPain1 = "agrunt/ag_pain1.wav";
-    string strAlienGruntSoundPain2 = "agrunt/ag_pain2.wav";
-    string strAlienGruntSoundPain3 = "agrunt/ag_pain3.wav";
-    string strAlienGruntSoundPain4 = "agrunt/ag_pain4.wav";
-    string strAlienGruntSoundPain5 = "agrunt/ag_pain5.wav";
-    string strAlienGruntSoundAttack1 = "agrunt/ag_attack1.wav";
-    string strAlienGruntSoundAttack2 = "agrunt/ag_attack2.wav";
-    string strAlienGruntSoundAttack3 = "agrunt/ag_attack3.wav";
-    string strAlienGruntSoundAlert1 = "agrunt/ag_alert1.wav";
-    string strAlienGruntSoundAlert3 = "agrunt/ag_alert3.wav";
-    string strAlienGruntSoundAlert4 = "agrunt/ag_alert4.wav";
-    string strAlienGruntSoundAlert5 = "agrunt/ag_alert5.wav";
-*/
-
-    // Baby Gargantua. Adult one is way too strong :P.
-    // Models/Sprites.
-    string strBabyGargModel = "models/babygarg.mdl";
-    string strBabyGargModelGibs = "models/metalplategibs.mdl";
-    string strBabyGargSpriteEye = "sprites/gargeye1.spr";
-    string strBabyGargSpriteBeam = "sprites/xbeam3.spr";
-
-
-    // Sounds.
-    string strBabyGargSoundAlert1 = "babygarg/gar_alert1.wav";
-    string strBabyGargSoundAlert2 = "babygarg/gar_alert2.wav";
-    string strBabyGargSoundAlert3 = "babygarg/gar_alert3.wav";
-    string strBabyGargSoundAttack1 = "babygarg/gar_attack1.wav";
-    string strBabyGargSoundAttack2 = "babygarg/gar_attack2.wav";
-    string strBabyGargSoundAttack3 = "babygarg/gar_attack3.wav";
-    string strBabyGargSoundBreathe1 = "babygarg/gar_breathe1.wav";
-    string strBabyGargSoundBreathe2 = "babygarg/gar_breathe2.wav";
-    string strBabyGargSoundBreathe3 = "babygarg/gar_breathe3.wav";
-    string strBabyGargSoundDie1 = "babygarg/gar_die1.wav";
-    string strBabyGargSoundDie2 = "babygarg/gar_die2.wav";
-    string strBabyGargSoundFlameoff1 = "babygarg/gar_flameoff1.wav";
-    string strBabyGargSoundFlameon1 = "babygarg/gar_flameon1.wav";
-    string strBabyGargSoundFlamerun1 = "babygarg/gar_flamerun1.wav";
-    string strBabyGargSoundIdle1 = "babygarg/gar_idle1.wav";
-    string strBabyGargSoundIdle2 = "babygarg/gar_idle2.wav";
-    string strBabyGargSoundIdle3 = "babygarg/gar_idle3.wav";
-    string strBabyGargSoundIdle4 = "babygarg/gar_idle4.wav";
-    string strBabyGargSoundIdle5 = "babygarg/gar_idle5.wav";
-    string strBabyGargSoundPain1 = "babygarg/gar_pain1.wav";
-    string strBabyGargSoundPain2 = "babygarg/gar_pain2.wav";
-    string strBabyGargSoundPain3 = "babygarg/gar_pain3.wav";
-    string strBabyGargSoundStep1 = "babygarg/gar_step1.wav";
-    string strBabyGargSoundStep2 = "babygarg/gar_step2.wav";
-    string strBabyGargSoundStomp1 = "babygarg/gar_stomp1.wav";
+// Precache strings for monsters model swaps.
+string strHoundeyeModelEvolution = "models/sc_psyko/greenhoundeye.mdl";
+string strPitdroneModelEvolution = "models/sc_mazing/pit_drone.mdl";
+string strBullsquidModelEvolution = "models/cards/Tarantula.mdl";
+string strShocktrooperModelEvolution = "models/sc_psyko/turquoisetrooper.mdl";
+string strBabygargModelEvolution = "models/babygargf.mdl";
 
 dictionary g_XenologistMinions;
 
@@ -206,11 +21,11 @@ enum XenType
 
 const array<float> XEN_HP_BASE = 
 {
-    200.0f,  // Houndeye.
-    200.0f,  // Pit Drone.
-    250.0f,  // Bullsquid.
-    250.0f,  // Shocktrooper.
-    500.0f   // Baby Gargantua.
+    250.0f,  // Houndeye.
+    250.0f,  // Pit Drone.
+    300.0f,  // Bullsquid.
+    300.0f,  // Shocktrooper.
+    600.0f   // Baby Gargantua.
 };
 
 const array<float> XEN_HP_MODIFIERS = 
@@ -237,7 +52,7 @@ const array<float> XEN_ANIMATION_SPEEDS =
     1.50,  // Pit Drone.
     1.50,  // Bullsquid.
     1.50,  // Shocktrooper.
-    1.25   // Baby Gargantua.
+    1.50   // Baby Gargantua.
 };
 
 const array<int> XEN_COSTS = // Pool cost per summon of each type.
@@ -282,6 +97,16 @@ const array<string> XEN_ENTITIES =
     
 };
 
+// Used to swap models for evolution skill.
+const array<string> XEN_MODELS_EVOLUTION = 
+{
+    strHoundeyeModelEvolution, // Houndeye.
+    strPitdroneModelEvolution, // Pit Drone.
+    strBullsquidModelEvolution, // Bullsquid.
+    strShocktrooperModelEvolution, // Shocktrooper.
+    strBabygargModelEvolution // Baby Gargantua.
+};
+
 // Structure to track minion type
 class XenMinionInfo
 {
@@ -306,6 +131,9 @@ class XenMinionData
 
     // Minion Team Lifesteal Self-heal modifier.
     private float m_flSelfHealMult = 0.25f; // Multiplier for self-healing from minion lifesteal.
+
+    // Evolution Skill.
+    private float m_flEvolutionReducedMaxReserve = 0.5f; // Max reserve modifier when using evolved minions.
 
     // Timers and trackers.
     private float m_flAbilityCharge = 1.0f; // Current available charge (in minion points).
@@ -344,7 +172,15 @@ class XenMinionData
 
     float GetAbilityMax()
     {
+        float evolutionReduction = m_flEvolutionReducedMaxReserve;
         float maxPoints = m_flMinionPointMax + GetMinionPointIncrease();
+
+        if(m_pStats is null)
+            return m_flMinionPointMax + GetMinionPointIncrease(); // Return base max if stats are null.
+
+        if (m_pStats.GetSkillLevel(SkillID::SKILL_XENOMANCER_EVOLUTION) > 0)
+            maxPoints *= evolutionReduction; // Apply reduction if the skill is active.
+
         return maxPoints < 1.0f ? 1.0f : maxPoints;
     }
 
@@ -425,6 +261,18 @@ class XenMinionData
         float modifier = 1.0f + (skillLevel * skillPower); // Calculate modifier based on skill level.
 
         return modifier * XEN_DAMAGE_MODIFIERS[minionType];
+    }
+
+    float GetScaledEvolution()
+    {
+        if(m_pStats is null)
+            return 1.0f; // Default if no stats.
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_XENOMANCER_EVOLUTION);
+        float skillPower = SKILL_XENOMANCER_EVOLUTION;
+        float modifier = 1.0f + (skillLevel * skillPower); // Scale from skill.
+
+        return modifier;
     }
 
     void SetMinionBounds(CBaseMonster@ pMonster, int minionType)
@@ -546,10 +394,15 @@ class XenMinionData
         vecSrc = vecSrc + (spawnForward * 64);
         vecSrc.z -= 32;
 
-        float scaledHealth = GetScaledHealth(minionType);
-        float scaledDamage = GetScaledDamage(minionType);
+        float scaledHealth = GetScaledHealth(minionType) * GetScaledEvolution(); // Health scaling with evolution modifier.
+        float scaledDamage = GetScaledDamage(minionType) * GetScaledEvolution(); // Damage scaling with evolution modifier.
+        float evolution = GetScaledEvolution();
         
         dictionary keys;
+        if(evolution > 1.0f)
+        {
+            keys["model"] = XEN_MODELS_EVOLUTION[minionType]; // Swap models for evolution.
+        }
         keys["origin"] = vecSrc.ToString();
         keys["angles"] = Vector(0, pPlayer.pev.v_angle.y, 0).ToString();
         keys["targetname"] = "_xenminion_" + pPlayer.entindex();
@@ -591,6 +444,17 @@ class XenMinionData
 
             g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_STATIC, strXenMinionSoundCreate, 1.0f, ATTN_NORM);
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, XEN_NAMES[minionType] + " summoned!\n");
+
+            // Place the spawn portal at the centre of the minion's bounding box.
+            Vector vecMinionCenter = (pXenMinion.pev.absmin + pXenMinion.pev.absmax) * 0.5f;
+
+            // A small downward velocity lets the portal hit the floor and disappear.
+            g_EntityFuncs.CreateDisplacerPortal(
+                vecMinionCenter, // Origin.
+                Vector(0, 0, -25), // Velocity.
+                pPlayer.edict(), // Owner.
+                0.0f, // Damage.
+                150.0f); // Radius.
         }
     }
 
@@ -652,7 +516,7 @@ class XenMinionData
             }
             
             /// Ensure max_health is properly set and updated dynamically (e.g. when skills change).
-            pExistingMinion.pev.max_health = GetScaledHealth(m_hMinions[i].type);
+            pExistingMinion.pev.max_health = GetScaledHealth(m_hMinions[i].type) * GetScaledEvolution();
             
             if(pExistingMinion.pev.health > pExistingMinion.pev.max_health)
                 pExistingMinion.pev.health = pExistingMinion.pev.max_health;
@@ -794,7 +658,7 @@ class XenMinionData
                 if(pMonster !is null && pMonster.pev.deadflag == DEAD_NO && pMinion.pev.health > 0)
                 {
                     // Ensure max_health is properly set.
-                    pMinion.pev.max_health = GetScaledHealth(m_hMinions[i].type);
+                    pMinion.pev.max_health = GetScaledHealth(m_hMinions[i].type) * GetScaledEvolution();
 
                     // Get scaled regen based on skill level.
                     float regenAmount = GetMinionRegen(); // This already scales with level.
@@ -1061,8 +925,8 @@ void UpdateXenomancers()
             xenMinion.RechargeAbility(); // Recharge minion points.
 
             // Always update scaling values for stats menu.
-            xenMinion.GetScaledHealth();
-            xenMinion.GetScaledDamage();
+            xenMinion.GetScaledHealth() * xenMinion.GetScaledEvolution();
+            xenMinion.GetScaledDamage() * xenMinion.GetScaledEvolution();
 
             // Always run XenUpdate for proper minion tracking
             xenMinion.XenUpdate(pPlayer);
