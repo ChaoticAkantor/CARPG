@@ -327,7 +327,7 @@ void InitializeSkillDefinitions()
     // Shocktrooper.
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_CAPACITY)] = SkillDefinition("Shockroach: Capacity", "Increases shockrifle capacity.", 5, SKILL_SHOCK_CAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGE)] = SkillDefinition("Shockroach: Damage", "Increases shockrifle damage.", 5, SKILL_SHOCK_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shockroach: Damage Ability Charge", "Increases the amount of ability charge when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shocktrooper: Damage Ability Charge", "Increases the amount of ability charge when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_LIGHTNING)] = SkillDefinition("Shockroach: Lightning Strike", "Increases lightning strike damage. Adds lightning strikes to Shockroach attack hits.", 5, SKILL_SHOCK_LIGHTNING * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Increases orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
 
