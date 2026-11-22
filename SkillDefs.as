@@ -29,12 +29,13 @@ const float SKILL_MEDIC_HEALREGEN = 0.50f; // Max HP % healed per interval after
 const float SKILL_MEDIC_POISON = 0.20f; // Percent increase to acid damage per level to enemies in heal radius.
 const float SKILL_MEDIC_REVIVE = 5.00f; // Reduce revive cooldown in seconds per level.
 const float SKILL_MEDIC_HEALAP = 1.50f; // Percent of max AP to heal per level (divided by 100).
+const float SKILL_MEDIC_OVERHEAL = 0.05f; // Percent of target's max HP to overheal from healing per level.
 
 // Vampire.
 const float SKILL_VAMPIRE_LIFESTEAL = 0.06f; // Percent increase to ALL lifesteal per level.
 const float SKILL_VAMPIRE_DAMAGEABILITYCHARGE = 0.30f; // Percent increase to base damage-to-charge conversion per level.
 const float SKILL_VAMPIRE_DAMAGEREDUCTION = 0.005f; // Damage reduction per level for each 10% missing HP.
-const float SKILL_VAMPIRE_OVERHEAL = 0.10f; // Percent of max HP to overheal from lifesteal per level.
+const float SKILL_VAMPIRE_OVERHEAL = 0.05f; // Percent of max HP to overheal from lifesteal per level.
 const float SKILL_VAMPIRE_APCONVERSION = 0.15f; // Percent of Max AP converted into Max HP.
 const float SKILL_VAMPIRE_DURATION = 0.20f; // Percent increase to Bloodlust duration per level.
 
@@ -60,8 +61,8 @@ const float SKILL_NECROMANCER_MIASMA = 0.20f; // Percent increase to base miasma
 const float SKILL_FROSTGUARD_SHIELDHP = 0.20f; // Ice shield HP percent increase per level.
 const float SKILL_FROSTGUARD_DAMAGEREFLECT = 0.08f; // Damage reflect per level.
 const float SKILL_FROSTGUARD_ACTIVERECHARGE = 0.04f; // Active shield recharge per level.
-const float SKILL_FROSTGUARD_HPABSORB = 0.05f; // HP absorb from damage reflected per level.
-const float SKILL_FROSTGUARD_TEAMLINK = 0.05f; // Shield charge damage reduction per linked player per level.
+const float SKILL_FROSTGUARD_HPABSORB = 0.06f; // HP absorb from damage reflected per level.
+const float SKILL_FROSTGUARD_TEAMLINK = 0.06f; // Shield charge damage reduction per level, per linked player (80% cap).
 
 // Cloaker.
 const float SKILL_CLOAKER_CLOAKDAMAGE = 0.10f; // Cloak damage multiplier increase per level.
@@ -146,6 +147,7 @@ enum SkillID
     SKILL_MEDIC_POISON,          
     SKILL_MEDIC_REVIVE,
     SKILL_MEDIC_HEALAP,
+    SKILL_MEDIC_OVERHEAL,
 
     // Vampire.
     SKILL_VAMPIRE_LIFESTEAL,
@@ -287,6 +289,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_MEDIC_POISON)] = SkillDefinition("Heal: Acid", "Increases acid damage. Adds acid effect to heal ability for enemies in radius.", 5, SKILL_MEDIC_POISON * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_MEDIC_REVIVE)] = SkillDefinition("Heal: Revive", "Reduces revive cooldown. Adds revive effect to heal ability. Can also be used whilst dead.", 5, SKILL_MEDIC_REVIVE, "s", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALAP)] = SkillDefinition("Heal: AP Restore", "Increases AP restored from ability heal.", 5, SKILL_MEDIC_HEALAP, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_OVERHEAL)] = SkillDefinition("Heal: Overheal", "Increases overheal per level. Adds overhealing up to a percentage of the target's Max HP.", 5, SKILL_MEDIC_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
 
     // Vampire.
     @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_LIFESTEAL)] = SkillDefinition("Bloodlust: Lifesteal", "Increases lifesteal from all sources.", 5, SKILL_VAMPIRE_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
@@ -374,10 +377,11 @@ array<SkillID> GetClassSkillIDs(PlayerClass pClass)
         case PlayerClass::CLASS_MEDIC:
             result.insertLast(SkillID::SKILL_MEDIC_HEALPERCENT);
             result.insertLast(SkillID::SKILL_MEDIC_HEALREGEN);
-
             result.insertLast(SkillID::SKILL_MEDIC_POISON);
             result.insertLast(SkillID::SKILL_MEDIC_REVIVE);
             result.insertLast(SkillID::SKILL_MEDIC_HEALAP);
+            result.insertLast(SkillID::SKILL_MEDIC_OVERHEAL);
+
             break;
 
         case PlayerClass::CLASS_VAMPIRE:

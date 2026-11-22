@@ -212,6 +212,18 @@ class HealingAura
         return modifier;
     }
 
+    float GetScaledOverhealPercent()
+    {
+        if (m_pStats is null)
+            return 1.0f;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_MEDIC_OVERHEAL);
+        float skillPower = SKILL_MEDIC_OVERHEAL;
+        float modifier = skillPower * skillLevel;
+        
+        return 1.0f + modifier;
+    }
+
     void RechargeAbility()
     {
         if (m_flAbilityCharge >= m_flAbilityMax)
@@ -335,7 +347,8 @@ class HealingAura
             if (now >= data.nextTickTime)
             {
                 float newHealth = data.target.pev.health + data.amountPerTick;
-                data.target.pev.health = Math.min(newHealth, data.target.pev.max_health);
+                float overhealLimit = data.target.pev.max_health * GetScaledOverhealPercent();
+                data.target.pev.health = Math.min(newHealth, overhealLimit);
                 ApplyHealEffect(data.target);
                 g_SoundSystem.EmitSoundDyn(data.target.edict(), CHAN_ITEM, strHealSound, 0.6f, ATTN_NORM, SND_FORCE_SINGLE, PITCH_NORM);
 
@@ -619,7 +632,8 @@ class HealingAura
             if (!shouldHeal)
                 continue;
 
-            if (pEntity.pev.health < pEntity.pev.max_health) // Only process heal if health is not full.
+            float overhealLimit = pEntity.pev.max_health * GetScaledOverhealPercent();
+            if (pEntity.pev.health < overhealLimit) // Only process heal if health is below the overheal limit.
             {
                 float healAmount = GetScaledHealAmount() * pEntity.pev.max_health / 100; // Heal based on max HP.
 
@@ -628,7 +642,7 @@ class HealingAura
                     if (!pEntity.IsPlayer())
                         healAmount *= 0.75f; // If target is an NPC, modify healing amount.
 
-                    pEntity.pev.health = Math.min(pEntity.pev.health + healAmount, pEntity.pev.max_health);
+                    pEntity.pev.health = Math.min(pEntity.pev.health + healAmount, overhealLimit);
                     pPlayer.pev.frags += m_iHealFragBonus;
 
                     ApplyHealEffect(pEntity);
