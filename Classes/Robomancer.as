@@ -1,38 +1,12 @@
+// Sounds and sprites.
 string strRobogruntSoundCreate = "weapons/mine_deploy.wav";
-
-// Minion Models.
-string strRobogruntModel = "models/rgrunt.mdl";
-string strRobogruntModelF = "models/rgruntf.mdl";
-
-string strRobogruntRope = "sprites/rope.spr";
-string strRobogruntModelChromegibs = "models/chromegibs.mdl";
-string strRobogruntModelComputergibs = "models/computergibs.mdl";
-string strRobogruntModelShell = "models/shell.mdl"; // Classic mode enabled fallback (It seems to get removed from precache list).
-string strRobogruntModelShotgunShell = "models/shotgunshell.mdl"; // Classic mode enabled fallback (It seems to get removed from precache list).
-string strRobogruntModelClassicShell = "models/hlclassic/shell.mdl"; // Used when Classic mode is enabled.
-string strRobogruntModelClassicShotgunShell = "models/hlclassic/shotgunshell.mdl"; // Used when Classic mode is enabled.
-
-//  Death Sounds.
-string strRobogruntSoundDeath = "turret/tu_die.wav";
-string strRobogruntSoundDeath2 = "turret/tu_die2.wav";
-
-// Interaction Sounds.
-string strRobogruntSoundButton2 = "buttons/button2.wav";
-string strRobogruntSoundButton3 = "buttons/button3.wav";
-
-//  Alert Sounds.
 string strRobogruntSoundBeam = "debris/beamstart14.wav";
 
-// Repair (Wrench heal) Sound.
-string strRobogruntSoundRepair = "debris/metal6.wav";
-
-// Weapons Sounds.
-string strRobogruntSoundMP5 = "hgrunt/gr_mgun1.wav";
-string strRobogruntSoundM16 = "weapons/m16_3round.wav";
-string strRobogruntSoundReload = "hgrunt/gr_reload1.wav";
-
-// Kick. 
-string strRobogruntSoundKick = "zombie/claw_miss2.wav";
+// Precache strings for monsters model swaps.
+string strRobogruntModelF = "models/rgruntf.mdl";
+string strRobogruntModelChromegibs = "models/chromegibs.mdl";
+string strRobogruntModelClassicShell = "models/hlclassic/shell.mdl"; // Used when Classic mode is enabled.
+string strRobogruntModelClassicShotgunShell = "models/hlclassic/shotgunshell.mdl"; // Used when Classic mode is enabled.
 
 dictionary g_PlayerMinions;
 
@@ -132,7 +106,7 @@ class MinionData
     // Monster variables.
     private float m_flMinionPointMax = 100.0f; // Max pool for minions. Can be increased with skill.
     private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
-    private float m_flBaseHealth = 200.0; // Base health of Robogrunts.
+    private float m_flBaseHealth = 250.0; // Base health of Robogrunts.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
     private float m_flAnimationSpeed = 1.30; // Animation speed modifier, for ALL types.
 
@@ -677,8 +651,8 @@ class MinionData
             SetMinionBounds(pMonster, minionType);
             g_EntityFuncs.SetOrigin(pMonster, pMonster.pev.origin);
 
-            // Refresh entity origin.
-            //g_EntityFuncs.SetOrigin(pMonster, pMonster.pev.origin);
+            //Refresh entity origin.
+            g_EntityFuncs.SetOrigin(pMonster, pMonster.pev.origin);
 
             // Store both the minion handle and its type.
             MinionInfo info;
@@ -691,6 +665,17 @@ class MinionData
 
             g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_STATIC, strRobogruntSoundCreate, 1.0f, ATTN_NORM);
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, MINION_NAMES[minionType] + " deployed!\n");
+
+            // Place the spawn portal at the centre of the minion's bounding box.
+            Vector vecMinionCenter = (pRoboMinion.pev.absmin + pRoboMinion.pev.absmax) * 0.5f;
+
+            // A small downward velocity lets the portal hit the floor and disappear.
+            g_EntityFuncs.CreateDisplacerPortal(
+                vecMinionCenter, // Origin.
+                Vector(0, 0, -25), // Velocity.
+                pPlayer.edict(), // Owner.
+                0.0f, // Damage.
+                150.0f); // Radius.
         }
     }
 

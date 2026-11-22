@@ -1,80 +1,14 @@
+// Sounds and sprites.
 string strNecroMinionSoundCreate = "debris/beamstart7.wav";
 string strNecroMiasmaSprite = "sprites/boss_glow.spr";
 
-// Precache strings for monsters. (Yawn)
-
-// Snark (Rat).
-    // Models/Sprites.
-    string strSnarkRatModel = "models/hunger/zombierat.mdl";
-
-// Headcrab (Hand).
-    // Moodels/Sprites.
-    string strHeadcrabSpiderModel = "models/hunger/hungercrab.mdl";
-    string strHeadcrabHandModel = "models/hunger/thehand.mdl";
-
-// Zombie.
-    // Models/Sprites.
-    string strZombieModel = "models/hunger/hungerzombie.mdl";
-    string strZombieModelGibs = "models/zombiegibs1.mdl";
-
-    // Sounds.
-    string strZombieSoundClawMiss1 = "zombie/claw_miss1.wav";
-    string strZombieSoundClawMiss2 = "zombie/claw_miss2.wav";
-    string strZombieSoundClawStrike1 = "zombie/claw_strike1.wav";
-    string strZombieSoundClawStrike2 = "zombie/claw_strike2.wav";
-    string strZombieSoundClawStrike3 = "zombie/claw_strike3.wav";
-    string strZombieSoundAlert10 = "zombie/zo_alert10.wav";
-    string strZombieSoundAlert20 = "zombie/zo_alert20.wav";
-    string strZombieSoundAlert30 = "zombie/zo_alert30.wav";
-    string strZombieSoundAttack1 = "zombie/zo_attack1.wav";
-    string strZombieSoundAttack2 = "zombie/zo_attack2.wav";
-    string strZombieSoundIdle1 = "zombie/zo_idle1.wav";
-    string strZombieSoundIdle2 = "zombie/zo_idle2.wav";
-    string strZombieSoundIdle3 = "zombie/zo_idle3.wav";
-    string strZombieSoundIdle4 = "zombie/zo_idle4.wav";
-    string strZombieSoundPain1 = "zombie/zo_pain1.wav";
-    string strZombieSoundPain2 = "zombie/zo_pain2.wav";
-
-// Skeleton (Vortigaunt).
-    // Models/Sprites.
-    string strSkeletonModel = "models/hunger/hungerslave.mdl";
-
-    // Sounds.
-    string strSkeletonSoundShoot1 = "hassault/hw_shoot1.wav";
-    string strSkeletonSoundBite = "headcrab/hc_headbite.wav";
-    string strSkeletonSoundWord3 = "aslave/slv_word3.wav";
-    string strSkeletonSoundWord4 = "aslave/slv_word4.wav";
-    string strSkeletonSoundWord5 = "aslave/slv_word5.wav";
-    string strSkeletonSoundWord7 = "aslave/slv_word7.wav";
-    string strSkeletonSoundPain1 = "aslave/slv_pain1.wav";
-    string strSkeletonSoundPain2 = "aslave/slv_pain2.wav";
-    string strSkeletonSoundDie1 = "aslave/slv_die1.wav";
-    string strSkeletonSoundDie2 = "aslave/slv_die2.wav";
-    string strSkeletonSoundZap1 = "debris/zap1.wav";
-    string strSkeletonSoundZap4 = "debris/zap4.wav";
-
-// Gonome.
-    // Models/Sprites.
-    string strGonomeModel = "models/cards/big_skeleton.mdl";
-    //string strGonomeModel = "models/hunger/hungergonome.mdl";
-    string strGonomeSpriteSpit = "sprites/blood_chnk.spr";
-
-    // Sounds.
-    string strGonomeSoundSpit1 = "bullchicken/bc_spithit1.wav";
-    string strGonomeSoundDeath2 = "gonome/gonome_death2.wav";
-    string strGonomeSoundDeath3 = "gonome/gonome_death3.wav";
-    string strGonomeSoundDeath4 = "gonome/gonome_death4.wav";
-    string strGonomeSoundIdle1 = "gonome/gonome_idle1.wav";
-    string strGonomeSoundIdle2 = "gonome/gonome_idle2.wav";
-    string strGonomeSoundIdle3 = "gonome/gonome_idle3.wav";
-    string strGonomeSoundPain1 = "gonome/gonome_pain1.wav";
-    string strGonomeSoundPain2 = "gonome/gonome_pain2.wav";
-    string strGonomeSoundPain3 = "gonome/gonome_pain3.wav";
-    string strGonomeSoundPain4 = "gonome/gonome_pain4.wav";
-    string strGonomeSoundMelee1 = "gonome/gonome_melee1.wav";
-    string strGonomeSoundMelee2 = "gonome/gonome_melee2.wav";
-    string strGonomeSoundRun = "gonome/gonome_run.wav";
-    string strGonomeSoundEat = "gonome/gonome_eat.wav";
+// Precache strings for monsters model swaps.
+string strHeadcrabSpiderModel = "models/hunger/hungercrab.mdl";
+string strHeadcrabHandModel = "models/hunger/thehand.mdl";
+string strZombieModel = "models/hunger/hungerzombie.mdl";
+string strSkeletonModel = "models/hunger/hungerslave.mdl";
+string strGonomeModel = "models/cards/big_skeleton.mdl";
+string strSnarkRatModel = "models/hunger/zombierat.mdl";
 
 string FormatRatSecondsForHud(float t)
 {
@@ -113,10 +47,10 @@ const array<int> ZOMBIE_BODYGROUPS =
 
 const array<float> NECRO_HP_BASE = 
 {
-    100.0f,   // Headcrab (Hand).
-    150.0f,  // Zombie (soldier type).
-    200.0f,  // Skeleton.
-    250.0f  // Abomination (Gonome).
+    150.0f,   // Headcrab (Hand).
+    250.0f,  // Zombie (soldier type).
+    250.0f,  // Skeleton.
+    300.0f  // Abomination (Gonome).
 };
 
 const array<float> NECRO_HP_MODIFIERS = 
@@ -683,6 +617,17 @@ class NecroMinionData
 
             g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_STATIC, strNecroMinionSoundCreate, 1.0f, ATTN_NORM);
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, NECRO_NAMES[minionType] + " summoned!\n");
+
+            // Place the spawn portal at the centre of the minion's bounding box.
+            Vector vecMinionCenter = (pNecroMinion.pev.absmin + pNecroMinion.pev.absmax) * 0.5f;
+
+            // A small downward velocity lets the portal hit the floor and disappear.
+            g_EntityFuncs.CreateDisplacerPortal(
+                vecMinionCenter, // Origin.
+                Vector(0, 0, -25), // Velocity.
+                pPlayer.edict(), // Owner.
+                0.0f, // Damage.
+                150.0f); // Radius.
         }
     }
 
