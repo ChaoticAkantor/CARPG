@@ -4,6 +4,7 @@ string strBarrierBreakSound = "debris/bustglass2.wav";
 string strBarrierActiveSound = "ambience/alien_powernode.wav";
 string strBarrierReflectSprite = "sprites/blueflare2.spr";
 string strBarrierLinkSprite = "sprites/zbeam6.spr";
+string strBarrierGibModel = "models/glassgibs.mdl";
 
 const Vector BARRIER_COLOR = Vector(130, 200, 255); // R G B.
 const float BARRIER_PROTECTION_RANGE = 50 * 16.0f; // Range in units for the barrier protection to work.
@@ -482,7 +483,7 @@ class BarrierData
             breakMsg.WriteCoord(0); // Base piece velocity Y.
             breakMsg.WriteCoord(5); // Base piece velocity Z.
             breakMsg.WriteByte(25); // Random velocity added to pieces.
-            breakMsg.WriteShort(GetModelIndex(strRobogruntModelChromegibs)); // Piece model index.
+            breakMsg.WriteShort(GetModelIndex(strBarrierGibModel)); // Piece model index.
             breakMsg.WriteByte(15); // Number of pieces.
             breakMsg.WriteByte(10); // Piece lifetime in tenths of a second.
             breakMsg.WriteByte(1); // Break sound/render flags.
@@ -507,7 +508,7 @@ class BarrierData
             breakMsg.WriteCoord(0); // Base piece velocity Y.
             breakMsg.WriteCoord(5); // Base piece velocity Z.
             breakMsg.WriteByte(20); // Random velocity added to pieces.
-            breakMsg.WriteShort(GetModelIndex(strRobogruntModelChromegibs)); // Piece model index.
+            breakMsg.WriteShort(GetModelIndex(strBarrierGibModel)); // Piece model index.
             breakMsg.WriteByte(2); // Number of pieces.
             breakMsg.WriteByte(10); // Piece lifetime in tenths of a second.
             breakMsg.WriteByte(1); // Break sound/render flags.
