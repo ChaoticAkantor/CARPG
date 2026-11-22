@@ -2,7 +2,7 @@
 This file handles class HUD display.
 */
 
-float g_flClassResourceHUDInterval = 0.2f; // How often the class resource HUD updates.
+float g_flClassResourceHUDInterval = 0.1f; // How often the class resource HUD updates.
 
 string GetResourceBar(float current, float maximum, int barLength = 20)
 { 
@@ -118,7 +118,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION) > 0)
                             resourceInfo += "[DMG Reduction: " +  formatFloat(bloodlust.GetDamageReduction(pPlayer) * 100, "f", 0, 2) + "%]\n";
 
-                        resourceInfo += "[Ability Charge: " +  formatFloat(bloodlust.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%]\n";
+                        resourceInfo += "[DMG Charge: " +  formatFloat(bloodlust.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%]\n";
 
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_VAMPIRE_OVERHEAL) > 0)
                             resourceInfo += "[Overheal Limit: " + formatFloat(pPlayer.pev.max_health * bloodlust.GetScaledOverhealPercent(), "f", 0, 0) + " HP]";
@@ -307,16 +307,16 @@ void UpdateClassResource() // Update the class resource HUD display for all play
 
                         if(currentItem !is null && pPlayer.m_hActiveItem.GetEntity() is currentItem)
                             hasShockRifleEquipped = true;
-                            resourceInfo += (hasShockRifleEquipped ? "[Equipped]" : "") + "\n";
+                        
+                        resourceInfo += "[DMG Charge: " + formatFloat(shockData.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%] ";
 
                         if(hasShockRifleEquipped)
                         {
-                            resourceInfo += "[Shockrifle DMG: " + formatFloat(shockData.GetScaledDamage() * 100, "f", 0, 2) + "%]\n";
+                            resourceInfo += "[DMG: " + formatFloat(shockData.GetScaledDamage() * 100, "f", 0, 2) + "%]\n";
                         
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_SHOCK_LIGHTNING) > 0)
                             resourceInfo += "[Lightning Strike DMG: " + formatFloat(shockData.GetScaledLightningDamage() * 100, "f", 0, 2) + "%]\n";
                         
-
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_SHOCK_DISPLACER) > 0)
                             resourceInfo += shockData.GetDisplacerCooldownDisplay() + "\n";
                         }
