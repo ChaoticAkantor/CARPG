@@ -37,12 +37,13 @@ class BloodlustData
     private float m_flBloodlustAbilityDrainInterval = 0.1f; // Interval to remove ability charge.
     private float m_flBloodlustAbilityCost = 1.0f; // Ability drain per interval.
     private float m_flBloodlustDrainGrowth = 0.004f; // Drain increase per interval.
+    private int m_iBloodlustStartHeartbeatPitch = PITCH_NORM; // Pitch of the heartbeat sound when bloodlust starts. Pitch never drops below this.
     private int m_iBloodlustMaxHeartbeatPitch = 250; // Maximum pitch for heartbeat sound to increase to during bloodlust.
     private float m_flBloodlustAbilityDeactivateCost = 1.00f; // Ability cost percentage when manually deactivating bloodlust.
 
     // Bloodlust.
     private float m_flBaseLifesteal = 0.10f; // Lifesteal % base. Doubles during bloodlust!
-    private float m_flBaseDamageAbilityCharge = 0.30f; // Fraction of damage dealt converted to charge.
+    private float m_flBaseDamageAbilityCharge = 0.30f; // Percentage of damage dealt converted to ability charge.
     private float m_flDamageReductionCap = 0.80f; // Maximum damage reduction cap.
 
     // Timers.
@@ -212,7 +213,7 @@ class BloodlustData
             m_bActive = true; // Set to active.
             m_flLastDrainTime = currentTime; // Reset drain timer on activation.
             m_flDrainMultiplier = 1.0f;
-            m_iHeartbeatPitch = PITCH_NORM;
+            m_iHeartbeatPitch = m_iBloodlustStartHeartbeatPitch;
 
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strBloodlustStartSound, 1.0f, ATTN_NORM, SND_FORCE_SINGLE, 0, PITCH_NORM);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBloodlustActiveSound, 0.8f, ATTN_NORM, SND_FORCE_LOOP, m_iHeartbeatPitch);
@@ -299,7 +300,7 @@ class BloodlustData
             }
             else
             {
-                int pitch = int(Math.min(float(m_iBloodlustMaxHeartbeatPitch), float(PITCH_NORM) * m_flDrainMultiplier));
+                int pitch = int(Math.max(float(m_iBloodlustStartHeartbeatPitch), Math.min(float(m_iBloodlustMaxHeartbeatPitch), float(m_iBloodlustStartHeartbeatPitch) * m_flDrainMultiplier))); // Only ever speeds up from the start pitch.
                 if(pitch != m_iHeartbeatPitch)
                 {
                     m_iHeartbeatPitch = pitch;
