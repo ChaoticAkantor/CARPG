@@ -156,10 +156,7 @@ class BloodlustData
         float skillPower = SKILL_VAMPIRE_OVERHEAL;
         float overhealBonus = skillPower * skillLevel; // Overheal percent scaled from skill.
             
-        //if(m_bActive)
-            //return (1.0f + overhealBonus) * 2.0f; // Double if active.
-        //else
-            return 1.0f + overhealBonus; // Passive overheal. No longer doubles when active.
+        return 1.0f + overhealBonus; // Passive overheal.
     }
 
     void ConvertAPToHP(CBasePlayer@ pPlayer) 

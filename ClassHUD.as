@@ -124,7 +124,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         resourceInfo += "[DMG Charge: " +  formatFloat(bloodlust.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%]\n";
 
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_VAMPIRE_OVERHEAL) > 0)
-                            resourceInfo += "[Overheal Limit: " + formatFloat(pPlayer.pev.max_health * bloodlust.GetScaledOverhealPercent(), "f", 0, 0) + " HP]";
+                            resourceInfo += "[Lifesteal Overheal: " + formatFloat(bloodlust.GetScaledOverhealPercent() * 100, "f", 0, 0) + "%]";
                     }
                 }
                 break;
