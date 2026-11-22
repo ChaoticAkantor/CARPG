@@ -4,7 +4,6 @@ string strRobogruntSoundBeam = "debris/beamstart14.wav";
 
 // Precache strings for monsters model swaps.
 string strRobogruntModelF = "models/rgruntf.mdl";
-string strRobogruntModelChromegibs = "models/chromegibs.mdl";
 string strRobogruntModelClassicShell = "models/hlclassic/shell.mdl"; // Used when Classic mode is enabled.
 string strRobogruntModelClassicShotgunShell = "models/hlclassic/shotgunshell.mdl"; // Used when Classic mode is enabled.
 
