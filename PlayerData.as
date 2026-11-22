@@ -1,6 +1,8 @@
+// Sounds and sprites.
 const string strLevelUpSound = "misc/secret.wav"; // Sound played on level up.
-
 string strSaveFileLocation = "scripts/plugins/store/"; // Default is scripts/plugins/store/  Make sure it ends with a slash.
+
+float g_flPlayerHUDInterval = 0.1f; // How often the player HUD updates.
 
 dictionary g_PlayerRPGData;
 
@@ -110,9 +112,8 @@ int g_iMaxRankXPBonus = 50; // Maximum possible bonus that can be gained from ra
 int g_iMaxRebirthRank = 9999; // Rank ceiling; effectively unlimited. To impose a real limit, enable g_bLimitMaxRank in SkillDefs.as.
 int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
 int g_iClassXPBase = 30;// Base XP needed for a class's first level up.
-float g_flClassXPMult = 1.5f; // Multiply XP needed by this factor for each level.
+float g_flClassXPMult = 1.15f; // Multiply XP needed by this factor for each level.
 int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every rank up (flat); equals the total XP to level a class from 1 to max level.
-float g_flPlayerHUDInterval = 0.2f; // How often the player HUD updates.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)
 {
@@ -324,6 +325,7 @@ class ClassStats
 
     // Sets level directly (debug / save loading).
     // Resets current-level XP and recalculates skill points from scratch.
+    // Forces a respec if the new total no longer covers the spent points.
     void SetLevel(int level)
     {
         if(level < 1) level = 1;
@@ -331,6 +333,7 @@ class ClassStats
         m_iLevel = level;
         m_iCurrentLevelXP = 0;
         m_iSkillPoints = m_iLevel * m_iSkillPointsPerLevel + m_iRankSkillPoints;
+        RefundExcessSkillPoints();
     }
 
     // Load before rank is known; rank skillpoints are applied after the whole save is read.
