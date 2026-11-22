@@ -22,7 +22,7 @@
 
    - Type "useability" to use your class ability. It's advised to bind this to a button. Help command will explain how.
 
-   - Type "/info" to display a window with brief information on current selected class.
+   - Type "/info" to display skill descriptions and class information.
 
    - Type "/hints" or "/help" to display all commands and explain how to activate abilities.
 
