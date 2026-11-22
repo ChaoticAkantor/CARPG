@@ -42,8 +42,12 @@ class BarrierData
     private float m_flBarrierDeactivateCost = 0.30f; // Energy cost percentage when manually deactivating barrier.
     private float m_flToggleCooldown = 0.5f; // Cooldown between toggles.
 
+    private int m_iActiveSoundStartPitch = PITCH_NORM; // Pitch of the shield sounds at full charge. Pitch never drops below this.
+    private int m_iActiveSoundMaxPitch = 180; // Pitch of the shield sounds when the shield is nearly depleted.
+    private int m_iActiveSoundPitch = PITCH_NORM; // Pitch currently applied to the active loop.
+
     // Link skill.
-    private float m_flLinkedDamageReductionMax = 0.75f; // Maximum reduction to shield charge damage from linked players.
+    private float m_flLinkedDamageReductionMax = 0.80f; // Maximum reduction to shield charge damage from linked players.
     
 
     // Timers.
@@ -265,9 +269,10 @@ class BarrierData
             // Activate.
             m_bActive = true;
             m_flLastDrainTime = currentTime;
+            m_iActiveSoundPitch = m_iActiveSoundStartPitch; // Reset pitch on activation.
             ToggleGlow(pPlayer);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strBarrierToggleSound, 1.0f, ATTN_NORM, 0, PITCH_NORM);
-            g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.5f, ATTN_NORM, SND_FORCE_LOOP, 100);
+            g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.5f, ATTN_NORM, SND_FORCE_LOOP, m_iActiveSoundPitch);
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Ice Shield Activated!\n");
         }
         else // MANUAL DEACTIVATION.
@@ -327,8 +332,31 @@ class BarrierData
             return;
         }
 
+        UpdateActiveSoundPitch(pPlayer);
         UpdateLinkedPlayers(pPlayer);
         DrawLinkedPlayerBeams(pPlayer);
+    }
+
+    // Pitch rises from the start pitch at full charge up to the max pitch as the shield's remaining charge drops.
+    private int GetShieldSoundPitch()
+    {
+        float scaledMax = GetScaledShieldMaxHP();
+        if(scaledMax <= 0.0f)
+            return m_iActiveSoundStartPitch;
+
+        float chargeRatio = Math.min(Math.max(m_flAbilityCharge / scaledMax, 0.0f), 1.0f);
+        int pitchRange = Math.max(0, m_iActiveSoundMaxPitch - m_iActiveSoundStartPitch); // Only ever speed up from the start pitch.
+        return m_iActiveSoundStartPitch + int((1.0f - chargeRatio) * float(pitchRange));
+    }
+
+    private void UpdateActiveSoundPitch(CBasePlayer@ pPlayer)
+    {
+        int pitch = GetShieldSoundPitch();
+        if(pitch == m_iActiveSoundPitch)
+            return;
+
+        m_iActiveSoundPitch = pitch;
+        g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.5f, ATTN_NORM, SND_CHANGE_PITCH | SND_FORCE_LOOP, pitch);
     }
 
     private void UpdateLinkedPlayers(CBasePlayer@ pOwner)
@@ -485,11 +513,9 @@ class BarrierData
             breakMsg.WriteByte(1); // Break sound/render flags.
             breakMsg.End(); // Finish the impact temp-entity message.
 
-        // Play hit sound with random pitch.
-        int randomPitch = int(Math.RandomFloat(80.0f, 120.0f));
-
+        // Play hit sound, pitched by the shield's remaining charge.
         // Play sound at the entity's position.
-        g_SoundSystem.PlaySound(entity.edict(), CHAN_ITEM, strBarrierHitSound, 1.0f, 0.8f, 0, randomPitch);
+        g_SoundSystem.PlaySound(entity.edict(), CHAN_ITEM, strBarrierHitSound, 1.0f, 0.8f, 0, GetShieldSoundPitch());
     }
 
     void ApplyReflectDamage(Vector origin, CBaseEntity@ target)
