@@ -93,8 +93,10 @@ namespace Menu
             newMenu.SetTitle("=== Debug: " + string(target.pev.netname) + " ===\n");
             newMenu.AddItem("Add 1000 XP", any(0));
             newMenu.AddItem("Set Max Level", any(1));
+            newMenu.AddItem("Set All Classes Max Level", any(8));
             newMenu.AddItem("Set Max Prestige", any(2));
             newMenu.AddItem("Reset Level", any(3));
+            newMenu.AddItem("Reset All Classes Levels", any(9));
             newMenu.AddItem("Reset Prestige", any(4));
             newMenu.AddItem("Fill Class Resource", any(5));
             newMenu.AddItem("Toggle God Mode", any(6));
@@ -143,6 +145,7 @@ namespace Menu
             string targetSteamID = g_EngineFuncs.GetPlayerAuthId(target.edict());
             PlayerData@ data = g_PlayerRPGData.exists(targetSteamID)
                 ? cast<PlayerData@>(g_PlayerRPGData[targetSteamID]) : null;
+                
             ClassStats@ stats = data is null ? null : data.GetClassStats(data.GetCurrentClass());
             string result = "";
 
@@ -167,6 +170,13 @@ namespace Menu
                 data.SaveToFile();
                 result = "Set current class to maximum level.";
             }
+            else if(choice == 8)
+            {
+                SetAllClassLevels(data, true);
+                data.CalculateStats(target);
+                data.SaveToFile();
+                result = "Set all classes to maximum level";
+            }
             else if(choice == 2)
             {
                 int debugRank = Math.min(data.GetMaxRebirthRank(), g_iMaxRebirthRank);
@@ -181,6 +191,13 @@ namespace Menu
                 data.CalculateStats(target);
                 data.SaveToFile();
                 result = "Reset current class to level 1.";
+            }
+            else if(choice == 9)
+            {
+                SetAllClassLevels(data, false);
+                data.CalculateStats(target);
+                data.SaveToFile();
+                result = "Reset all classes to level 1";
             }
             else if(choice == 4)
             {
@@ -201,6 +218,16 @@ namespace Menu
 
             g_PlayerFuncs.ClientPrint(pAdmin, HUD_PRINTTALK,
                 "Debug: " + result + " for " + string(target.pev.netname) + " (" + targetSteamID + ").\n");
+        }
+
+        private void SetAllClassLevels(PlayerData@ data, bool maxLevel)
+        {
+            for(uint i = 0; i < g_ClassList.length(); i++)
+            {
+                ClassStats@ classStats = data.GetClassStats(g_ClassList[i]);
+                if(classStats !is null)
+                    classStats.SetLevel(maxLevel ? classStats.GetMaxLevel() : 1);
+            }
         }
 
         private void FillClassResource(const string& in steamID, PlayerClass playerClass)
