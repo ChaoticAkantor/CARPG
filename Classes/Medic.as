@@ -1,5 +1,5 @@
-string strHealAuraToggleSound = "tfc/items/protect3.wav"; // Aura on/off sound.
-string strHealAuraActiveSound = "ambience/alien_beacon.wav"; // Aura active looping sound.
+// Sounds and sprites.
+string strHealAuraActivateSound = "tfc/items/protect3.wav"; // Aura on/off sound.
 string strHealSound = "player/heartbeat1.wav"; // Aura heal hit sound.
 string strReviveSound = "items/suitchargeok1.wav"; // Aura revive sound.
 string strHealAuraSprite = "sprites/zbeam6.spr"; // Aura sprite.
@@ -86,8 +86,8 @@ class HealingAura
     private float m_flBasePoisonDamage = 10.0f; // Base acid damage dealt to enemies in radius.
 
     // Revive Skill.
-    private float m_flHealAuraReviveHealthPercent = 1.00f; // Health percent to revive at.
-    private float m_flHealAuraReviveCooldown = 60.0f; // Default cooldown for revive.
+    private float m_flHealAuraReviveHealthPercent = 1.00f; // Health percent to revive at (multiplier).
+    private float m_flHealAuraReviveCooldown = 120.0f; // Default cooldown for revive.
 
     // Score bonuses.
     private int m_iHealFragBonus = 5; // Frags awarded for healing once.
@@ -253,7 +253,7 @@ class HealingAura
         PlayHealEffect(pPlayer); // Update visuals.
         
         g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Heal Activated!\n");
-        g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strHealAuraToggleSound, 1.0, ATTN_NORM, SND_FORCE_SINGLE, PITCH_NORM);
+        g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strHealAuraActivateSound, 1.0, ATTN_NORM, SND_FORCE_SINGLE, PITCH_NORM);
         ApplyGlow(pPlayer);
         
         DeactivateHeal(pPlayer);
@@ -267,7 +267,7 @@ class HealingAura
             return;
 
         RemoveGlow(pPlayer);
-        g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strHealAuraActiveSound, 0.0f, ATTN_NORM, SND_STOP);
+        g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strHealAuraActivateSound, 0.0f, ATTN_NORM, SND_STOP);
     }
     
     void ResetHeal(CBasePlayer@ pPlayer)
@@ -275,7 +275,7 @@ class HealingAura
         if(m_bIsActive)
         {
             m_bIsActive = false;
-            g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strHealAuraActiveSound, 0.0f, ATTN_NORM, SND_STOP);
+            g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strHealAuraActivateSound, 0.0f, ATTN_NORM, SND_STOP);
         }
 
         m_flAbilityCharge = 0.0f;
