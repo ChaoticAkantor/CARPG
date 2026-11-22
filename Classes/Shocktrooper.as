@@ -22,7 +22,7 @@ class ShockRifleData
     private float m_flAbilityRechargeTime = 120.0f; // Seconds to fully recharge ability.
 
     // Damage Charge Skill.
-    private float m_flBaseDamageAbilityCharge = 0.03f; // Percent of damage dealt converted to ability charge.
+    private float m_flBaseDamageAbilityCharge = 0.04f; // Percent of damage dealt converted to ability charge.
 
     // Displacer Skill.
     private float m_flDisplacerDamage = 100.0f; // Damage dealt by the displacer portal.

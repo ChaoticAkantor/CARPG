@@ -18,16 +18,16 @@ const float SKILL_BASIC_MEDKITCAPACITY = 0.10f; // Medkit capacity increase per 
 // Class-specific skills.
 // Minion Class ('mancers) exclusive.
 const float SKILL_MINION_POINT = 0.10f; // Percent increase to max reserve per level.
-const float SKILL_MINION_HP = 0.80f; // HP percent increase for minions per level.
+const float SKILL_MINION_HP = 0.25f; // HP percent increase for minions per level.
 const float SKILL_MINION_REGEN = 0.001f; // Max HP regen percent for minions per level.
 const float SKILL_MINION_DAMAGE = 0.10f; // Damage percent increase for minions per level.
 const float SKILL_MINION_LIFESTEAL = 0.03f; // Minion lifesteal percent to players (team) per level.
 
 // Medic.
 const float SKILL_MEDIC_HEALPERCENT = 0.20f; // Percent increase to max health healed per level.
-const float SKILL_MEDIC_HEALREGEN = 0.20f; // Max health percent healed per interval after initial heal, per level (divided by 100).
+const float SKILL_MEDIC_HEALREGEN = 0.50f; // Max HP % healed per interval after initial heal, per level (divided by 100).
 const float SKILL_MEDIC_POISON = 0.20f; // Percent increase to acid damage per level to enemies in heal radius.
-const float SKILL_MEDIC_REVIVE = 3.00f; // Reduce revive cooldown in seconds per level.
+const float SKILL_MEDIC_REVIVE = 5.00f; // Reduce revive cooldown in seconds per level.
 const float SKILL_MEDIC_HEALAP = 1.50f; // Percent of max AP to heal per level (divided by 100).
 
 // Vampire.
@@ -50,7 +50,7 @@ const float SKILL_ROBOMANCER_DAMAGEREDUCTION = 0.03f; // Damage reduction per ac
 const float SKILL_ROBOMANCER_FABRICATIONSTRENGTH = 0.15f; // Strength of Fabrication items per level.
 
 // Xenomancer.
-
+const float SKILL_XENOMANCER_EVOLUTION = 0.20f; // Xeno minion % HP and damage per level. First point spent increases reserve cost and changes how minions look.
 
 // Necromancer.
 const float SKILL_NECROMANCER_RATS = 0.05f; // Rat % cooldown reduction per level.
@@ -74,7 +74,8 @@ const float SKILL_CLOAKER_SPEED = 0.10f; // Percent speed increase while cloaked
 const float SKILL_SHOCK_CAPACITY = 0.20f; // Shockrifle capacity per level.
 const float SKILL_SHOCK_DAMAGE = 0.10f; // Shockrifle damage per level.
 const float SKILL_SHOCK_LIGHTNING = 0.02f; // Shockrifle damage % as area lightning damage per level.
-const float SKILL_SHOCK_DISPLACER = 0.06f; // Displacer Orb cooldown reduction per level.
+const float SKILL_SHOCK_DISPLACER = 0.05f; // Displacer Orb cooldown reduction per level.
+const float SKILL_SHOCK_DAMAGEABILITYCHARGE = 0.10f; // Percent of damage dealt converted to ability charge per level.
 
 // Firebug.
 const float SKILL_FIREBUG_AMMOPOOL = 0.40f; // Ammo pool increase per level.
@@ -91,7 +92,8 @@ const float SKILL_SWARMER_SNARKGROWTH = 0.20f; // Increases snark damage & healt
 // Rank system settings.
 bool g_bSkillDiminishingReturns = true; // Skill levels above a skill's base level give diminishing returns. If false, they scale linearly.
 float g_flSkillDiminishingReturnsFactor = 0.9f; // Default diminishing returns factor, unless overridden with a manual value.
-float g_flSkillDiminishingReturnsFactorMinion = 0.5f; // Diminishing returns factor specifically for minion skills.
+float g_flSkillDiminishingReturnsFactorMinionPoint = 0.5f; // Diminishing returns factor specifically for minion skills.
+float g_flSkillDiminishingReturnsFactorMinionScaling = 0.9f; // Diminishing returns factor specifically for minion scaling skills.
 float g_flSkillDiminishingReturnsFactorHPAP = 0.9f; // Diminishing returns factor specifically for HP/AP skills.
 float g_flSkillDiminishingReturnsFactorConversion = 0.6f; // Diminishing returns factor specifically for conmversion skills.
 float g_flSkillDiminishingReturnsFactorCooldown = 0.6f; // Diminishing returns factor specifically for cooldown skills.
@@ -165,7 +167,7 @@ enum SkillID
     SKILL_ROBOMANCER_FABRICATIONSTRENGTH,
 
     // Xenomancer.
-    SKILL_XENOMANCER_LIFESTEAL,
+    SKILL_XENOMANCER_EVOLUTION,
 
     // Necromancer.
     SKILL_NECROMANCER_RATS,
@@ -181,6 +183,7 @@ enum SkillID
     // Shocktrooper.
     SKILL_SHOCK_CAPACITY,
     SKILL_SHOCK_DAMAGE,
+    SKILL_SHOCK_DAMAGEABILITYCHARGE,
     SKILL_SHOCK_LIGHTNING,
     SKILL_SHOCK_DISPLACER,
 
@@ -272,10 +275,10 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_BASIC_MEDKITCAPACITY)] = SkillDefinition("Medkit Capacity", "Increases medkit capacity.", 10, SKILL_BASIC_MEDKITCAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Minion Class exclusive.
-    @g_SkillDefs[int(SkillID::SKILL_MINION_POINT)] = SkillDefinition("Minion: Max Reserve", "Increases max reserve.", 5, SKILL_MINION_POINT * 100.0f, "%", g_flSkillDiminishingReturnsFactorMinion);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_HP)] = SkillDefinition("Minion: Max HP", "Increases minion HP.", 5, int(SKILL_MINION_HP * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_POINT)] = SkillDefinition("Minion: Max Reserve", "Increases max reserve.", 5, SKILL_MINION_POINT * 100.0f, "%", g_flSkillDiminishingReturnsFactorMinionPoint);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_HP)] = SkillDefinition("Minion: Max HP", "Increases minion HP.", 5, int(SKILL_MINION_HP * 100.0f), "%", g_flSkillDiminishingReturnsFactorMinionScaling);
     @g_SkillDefs[int(SkillID::SKILL_MINION_REGEN)] = SkillDefinition("Minion: HP Regen", "Increases % HP/s regeneration for minions.", 5, SKILL_MINION_REGEN * 100.0f, "% HP/s", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_DAMAGE)] = SkillDefinition("Minion: Damage", "Increases minion damage.", 5, SKILL_MINION_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_DAMAGE)] = SkillDefinition("Minion: Damage", "Increases minion damage.", 5, SKILL_MINION_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorMinionScaling);
     @g_SkillDefs[int(SkillID::SKILL_MINION_LIFESTEAL)] = SkillDefinition("Minion: Lifesteal", "Increases minion lifesteal to team. Adds lifesteal effect to minions, heals minions and players.", 5, SKILL_MINION_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Medic.
@@ -287,7 +290,7 @@ void InitializeSkillDefinitions()
 
     // Vampire.
     @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_LIFESTEAL)] = SkillDefinition("Bloodlust: Lifesteal", "Increases lifesteal from all sources.", 5, SKILL_VAMPIRE_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEABILITYCHARGE)] = SkillDefinition("Bloodlust: Damage Charge", "Increases damage to ability charge.", 5, SKILL_VAMPIRE_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEABILITYCHARGE)] = SkillDefinition("Bloodlust: Damage Ability Charge", "Increases the amount of ability charge when dealing damage.", 5, SKILL_VAMPIRE_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION)] = SkillDefinition("Vampire: Damage Reduction", "Increases damage reduction per 10% missing HP. Adds stacking damage reduction based on missing HP (max of 80%). Does not require bloodlust to be active.", 5, SKILL_VAMPIRE_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_OVERHEAL)] = SkillDefinition("Bloodlust: Overheal", "Increases overheal per level. Adds overhealing up to a percentage of Max HP.", 5, SKILL_VAMPIRE_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
     @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_APCONVERSION)] = SkillDefinition("Bloodlust: Convert AP -> HP", "Converts Max AP to Max HP.", 5, SKILL_VAMPIRE_APCONVERSION * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
@@ -305,6 +308,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_FABRICATIONSTRENGTH)] = SkillDefinition("Robo: Fabrication Strength", "Increases restore power for Fabricated items.", 5, SKILL_ROBOMANCER_FABRICATIONSTRENGTH * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Xenomancer.
+    @g_SkillDefs[int(SkillID::SKILL_XENOMANCER_EVOLUTION)] = SkillDefinition("Xeno: Evolution", "Evolves minions into a new form, increasing Xeno minion HP and damage per level, but reduces max reserve!", 5, SKILL_XENOMANCER_EVOLUTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Necromancer.
     @g_SkillDefs[int(SkillID::SKILL_NECROMANCER_RATS)] = SkillDefinition("Necro: Zombie Rats Cooldown", "Decreases Zombie Rat cooldown. Adds Zombie Rats that burst from active minions.", 5, SKILL_NECROMANCER_RATS * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
@@ -320,6 +324,7 @@ void InitializeSkillDefinitions()
     // Shocktrooper.
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_CAPACITY)] = SkillDefinition("Shockroach: Capacity", "Increases shockrifle capacity.", 5, SKILL_SHOCK_CAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGE)] = SkillDefinition("Shockroach: Damage", "Increases shockrifle damage.", 5, SKILL_SHOCK_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shockroach: Damage Ability Charge", "Increases the amount of ability charge when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_LIGHTNING)] = SkillDefinition("Shockroach: Lightning Strike", "Increases lightning strike damage. Adds lightning strikes to Shockroach attack hits.", 5, SKILL_SHOCK_LIGHTNING * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Increases orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
 
@@ -339,8 +344,8 @@ void InitializeSkillDefinitions()
     // Swarmer.
     @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKDAMAGE)] = SkillDefinition("Snarks: Damage", "Increases snark damage.", 5, SKILL_SWARMER_SNARKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCOUNT)] = SkillDefinition("Snarks: Swarm Size", "Increases swarm size.", 5, SKILL_SWARMER_SNARKCOUNT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCHARGES)] = SkillDefinition("Snarks: Ability Uses", "Increases the number of swarms that can be held at once.", 3, SKILL_SWARMER_SNARKCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKGROWTH)] = SkillDefinition("Snarks: Snark Growth", "Increases snark Damage & Health, but reduces swarm size.", 5, int(SKILL_SWARMER_SNARKGROWTH * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCHARGES)] = SkillDefinition("Snarks: Max Ability Charges", "Increases the number of maximum ability charges.", 5, SKILL_SWARMER_SNARKCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKGROWTH)] = SkillDefinition("Snarks: Snark Growth", "Increases snark damage & health, but reduces swarm size per level.", 5, int(SKILL_SWARMER_SNARKGROWTH * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
 }
 
 // Returns the standard skill IDs (shared across all classes).
@@ -408,6 +413,7 @@ array<SkillID> GetClassSkillIDs(PlayerClass pClass)
             result.insertLast(SkillID::SKILL_MINION_REGEN);
             result.insertLast(SkillID::SKILL_MINION_DAMAGE);
             result.insertLast(SkillID::SKILL_MINION_LIFESTEAL);
+            result.insertLast(SkillID::SKILL_XENOMANCER_EVOLUTION);
             break;
 
         case PlayerClass::CLASS_NECROMANCER:
@@ -431,6 +437,7 @@ array<SkillID> GetClassSkillIDs(PlayerClass pClass)
         case PlayerClass::CLASS_SHOCKTROOPER:
             result.insertLast(SkillID::SKILL_SHOCK_CAPACITY);
             result.insertLast(SkillID::SKILL_SHOCK_DAMAGE);
+            result.insertLast(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE);
             result.insertLast(SkillID::SKILL_SHOCK_LIGHTNING);
             result.insertLast(SkillID::SKILL_SHOCK_DISPLACER);
             break;
