@@ -142,7 +142,7 @@ final class DamageScaling
 		int iCurrentPlayers = GetConnectedPlayerCount(); // Current amount of connected players.
 		int iMinPlayers = 1; // Player minimum for full damage increase.
 		int iMaxPlayers = 4; // Player limit to return to normal values.
-		float flDamageBonus = 0.50f; // Total damage bonus at minimum players.
+		float flDamageBonus = 0.25f; // Total damage bonus at minimum players.
 		float flBonusPercentage = 0.0f; // Bonus percentage after scaling.
 
 		int iClampedPlayers = Math.min(iCurrentPlayers, iMaxPlayers); // Clamp to maximum.
