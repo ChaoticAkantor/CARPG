@@ -74,7 +74,7 @@ void ShowInfo(CBasePlayer@ pPlayer)
 
     string szTitle = "CARPG Info - " + data.GetClassName(data.GetCurrentClass());
         string szDesc = "[XP]\n"
-        + "Gain score to earn XP and increase your Class Level, awarding you with +1 Skillpoint and         also contributing towards your Prestige.\n\n"
+        + "Gain score to earn XP and increase your Class Level, awarding you with skillpoints and also contributing towards your next Prestige.\n\n"
                 + "[Prestige]\n"
                 + "Each prestige level grants skillpoints to every class and increases the XP you earn per score.\n\n"
         + "[Skills]\n"
@@ -116,7 +116,7 @@ string GetClassDescription(PlayerClass pClass)
             return
                 "{Heal}.\n\n"
                 "Cost all charge to activate.\n"
-                "Heals allies (players and friendly NPCs) in a very large radius.\n" 
+                "Heals allies (players and friendly NPCs including minions) in a very large radius.\n" 
                 "Healing is dealt as a percentage of the target's max health.\n"
                 "More skills can be unlocked to add extra effects to this ability.\n"
                 "Type skills to spend skillpoints.\n"
@@ -125,10 +125,9 @@ string GetClassDescription(PlayerClass pClass)
         case PlayerClass::CLASS_VAMPIRE:
             return
                 "{Bloodlust}.\n\n"
-                "Starts with passive life steal.\n"
-                "All bonuses are counted as passives.\n"
-                "Activating Bloodlust doubles lifesteal; its charge drains faster over time.\n"
-                "Damage restores charge, and damage reduction scales with missing health.\n"
+                "Can heal and recharge ability by dealing damage.\n"
+                "Activating Bloodlust doubles lifesteal and drains ability charge; its charge will drain faster, the longer it is used.\n"
+                "Can be ended early by activating again, but costs a percentage of ability charge.\n"
                 "More skills can be unlocked to add extra effects to this ability.\n"
                 "Type skills to spend skillpoints.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
@@ -136,7 +135,7 @@ string GetClassDescription(PlayerClass pClass)
         case PlayerClass::CLASS_ENGINEER:
             return
                 "{Sentry Turret}.\n\n"
-                "Can be recalled for a cost by activating again.\n"
+                "Can be recalled for a cost by activating again, but costs a percentage of ability charge.\n"
                 "More skills can be unlocked to add extra effects to this ability.\n"
                 "Type skills to spend skillpoints.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
@@ -183,7 +182,7 @@ string GetClassDescription(PlayerClass pClass)
             return
                 "{Ice Shield}.\n\n"
                 "Ice Shield will absorb all damage until it shatters and has it's own HP.\n"
-                "Can be deactivated for a cost.\n"
+                "Can be ended early by activating again, but costs a percentage of ability charge.\n"
                 "More skills can be unlocked to add extra effects to this ability.\n"
                 "Type skills to spend skillpoints.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
@@ -192,6 +191,8 @@ string GetClassDescription(PlayerClass pClass)
             return
                 "{Super Shockrifle}.\n\n"
                 "Equips a supercharged version of the Shockrifle.\n"
+                "Damage dealt will recharge your ability by a very small amount, even whilst holding a Shockrifle.\n"
+                "Ability will not recharge over time whilst holding a Shockrifle.\n"
                 "Picking up any Shockroach will convert it to a Super Shockroach.\n"
                 "Alt-fire will restore AP for allies hit by the beams.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
