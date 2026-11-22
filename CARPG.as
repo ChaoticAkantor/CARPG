@@ -275,7 +275,6 @@ void PrecacheMonster()
 
     // Precache models that are swapped and don't use originals.
     PrecacheModelIndexed(strRobogruntModelF);
-    PrecacheModelIndexed(strRobogruntModelChromegibs); // Used for Frostguard, needs moving into it's file!
     PrecacheModelIndexed(strHeadcrabSpiderModel);
     PrecacheModelIndexed(strHeadcrabHandModel);
     PrecacheModelIndexed(strZombieModel);
@@ -299,7 +298,6 @@ void PrecacheMonster()
 void PrecacheClass()
 {
     //PrecacheModelIndexed("sprites/tinyspit.spr"); // Attempt to fix tinyspit model index error.
-
 
     // CARPG Systems Precache.
         // Sounds.
@@ -356,6 +354,7 @@ void PrecacheClass()
         // Models/Sprites.
         PrecacheModelIndexed(strBarrierReflectSprite);
         PrecacheModelIndexed(strBarrierLinkSprite);
+        PrecacheModelIndexed(strBarrierGibModel);
 
         // Sounds.
         g_SoundSystem.PrecacheSound(strBarrierToggleSound);
@@ -374,7 +373,6 @@ void PrecacheClass()
 
     // Firebug Class Precache.
         // Models/Sprites.
-        PrecacheModelIndexed(strDragonsBreathExplosionSprite);
         PrecacheModelIndexed(strDragonsBreathFireSprite);
 
         // Sounds.
@@ -667,13 +665,8 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
                     if(g_PlayerDragonsBreath.exists(steamID))
                     {
                         DragonsBreathData@ db = cast<DragonsBreathData@>(g_PlayerDragonsBreath[steamID]);
-                        if(db !is null)
-                        {
-                            if(db.HasPendingProcs())
-                                db.ProcPendingAtTarget(pAttacker, victim.pev.origin, info.flDamage);
-                            else if(!isFriendlyDamage)
-                                db.RecordDirectDamage(pAttacker, info.flDamage, info.bitsDamageType);
-                        }
+                        if(db !is null && !isFriendlyDamage)
+                            db.ProcOnDamage(pAttacker, victim, info.pInflictor, info.flDamage, info.bitsDamageType);
                     }
                     break;
                 }
