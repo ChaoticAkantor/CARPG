@@ -66,7 +66,7 @@ class DragonsBreathData
     private float m_flAbilityMax = 100.0f; // Max ability charge.
     private float m_flAbilityCostPerActivation = 100.0f; // Amount of charge to use per activation (Filling rounds). Should match max for single activation only.
     private float m_flAbilityRechargeTime = 120.0f; // Seconds to fully recharge ability.
-    private float m_flDragonsBreathExplosionDamageBase = 0.08f; // Percentage of weapon damage as added Radius damage.
+    private float m_flDragonsBreathExplosionDamageBase = 0.10f; // Percentage of weapon damage as added Radius damage.
     private float m_flDragonsBreathFireDamageBase = 0.20f; // Percentage of weapon damage as Fire damage per tick damage.
     private float m_flDragonsBreathFireTicks = 5.0f; // Duration of fire damage DoT for Dragons Breath.
     private float m_flDragonsBreathFireInterval = 0.50f; // Interval in seconds between DoT ticks.

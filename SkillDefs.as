@@ -79,10 +79,10 @@ const float SKILL_SHOCK_DISPLACER = 0.05f; // Displacer Orb cooldown reduction p
 const float SKILL_SHOCK_DAMAGEABILITYCHARGE = 0.10f; // Percent of damage dealt converted to ability charge per level.
 
 // Firebug.
-const float SKILL_FIREBUG_AMMOPOOL = 0.40f; // Ammo pool increase per level.
-const float SKILL_FIREBUG_EXPLOSIVEDAMAGE = 0.05f; // Increase % of weapon damage dealt as radius damage per level.
+const float SKILL_FIREBUG_AMMOPOOL = 0.20f; // Ammo pool increase per level.
+const float SKILL_FIREBUG_EXPLOSIVEDAMAGE = 0.10f; // Increase % of weapon damage dealt as radius damage per level.
 const float SKILL_FIREBUG_FIREDAMAGE = 0.10f; // Increase % of weapon damage dealt as fire per tick per level.
-const float SKILL_FIREBUG_FIREDURATION = 0.20f; // Fire duration increase per level.
+const float SKILL_FIREBUG_FIREDURATION = 0.10f; // Fire duration increase per level.
 
 // Swarmer.
 const float SKILL_SWARMER_SNARKDAMAGE = 0.10f; // Snark damage per level.
