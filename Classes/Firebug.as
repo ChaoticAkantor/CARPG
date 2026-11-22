@@ -7,77 +7,69 @@ class DragonsBreathBurn
     float flDamage;
     float flInterval;
     float flNextTick;
-    int iTicksRemaining;
+    float flTicksRemaining;
 }
 
 array<DragonsBreathBurn@> g_DragonsBreathBurns;
 string strDragonsBreathActivateSound = "weapons/reload3.wav";
 string strDragonsBreathImpactSound = "weapons/explode3.wav"; // Explosion sound.
-string strDragonsBreathExplosionSprite = "sprites/zerogxplode.spr"; // Explosion sprite.
-string strDragonsBreathFireSound = "sound/tfc/ambience/fire1.wav"; // Fire DoT sound.
+string strDragonsBreathFireSound = "sound/bullchicken/bc_acid2.wav"; // Fire DoT sound.
 string strDragonsBreathFireSprite = "sprites/fire.spr"; // Fire effect.
-
-// Ammo types that are projectile-based (proc on target hit rather than on fire).
-bool IsDragonsBreathProjectileAmmo(const string& in ammoName)
-{
-    if (ammoName == "uranium")       return true;
-    if (ammoName == "rockets")       return true;
-    if (ammoName == "bolts")         return true;
-    if (ammoName == "sporeclip")     return true;
-    if (ammoName == "ARgrenades")    return true;
-    if (ammoName == "shock charges") return true;
-    if (ammoName == "Hornets")       return true;
-    return false;
-}
 
 // Damage multipliers per ammo type for Dragons Breath.
 float GetDragonsBreathAmmoMultiplier(const string& in ammoName)
 {
-    if (ammoName == "9mm")      return 1.0f;
-    if (ammoName == "357")      return 1.0f;
-    if (ammoName == "buckshot") return 0.15f; // Per pellet.
-    if (ammoName == "556")      return 1.00f;
-    if (ammoName == "bolts")    return 1.00f;
-    //if (ammoName == "762")      return 2.00f;
-    if (ammoName == "m40a1")    return 1.00f;
-    if (ammoName == "uranium")  return 1.00f;
-    if (ammoName == "rockets")  return 1.00f;
-    if (ammoName == "sporeclip")  return 1.00f;
-    if (ammoName == "ARgrenades") return 1.00f;
-    if (ammoName == "shock charges") return 1.00f;
-    if (ammoName == "Hornets") return 1.00f;
+    if (ammoName == "9mm")              return 1.0f;
+    if (ammoName == "357")              return 1.0f;
+    if (ammoName == "buckshot")         return 1.00f; // Per pellet.
+    if (ammoName == "556")              return 1.00f;
+    if (ammoName == "bolts")            return 1.00f;
+    //if (ammoName == "762")            return 2.00f;
+    if (ammoName == "m40a1")            return 1.00f;
+    if (ammoName == "uranium")          return 1.00f;
+    if (ammoName == "rockets")          return 1.00f;
+    if (ammoName == "sporeclip")        return 1.00f;
+    if (ammoName == "ARgrenades")       return 1.00f;
+    if (ammoName == "shock charges")    return 1.00f;
+    if (ammoName == "Hornets")          return 1.00f;
+    if (ammoName == "Hand Grenade")     return 1.00f;
+    if (ammoName == "Trip Mine")        return 1.00f;
+    if (ammoName == "Satchel Charge")   return 1.00f;
     return 1.0f; // Default multiplier if ammo type not found.
 }
 
 // Cost multipliers per ammo type for Dragons Breath activation.
 float GetDragonsBreathAmmoCostMultiplier(const string& in ammoName)
 {
-    if (ammoName == "9mm")      return 1.0f;
-    if (ammoName == "357")      return 2.0f;
-    if (ammoName == "buckshot") return 6.0f; // One per pellet.
-    if (ammoName == "556")      return 1.0f;
-    if (ammoName == "bolts")    return 2.0f;
-    //if (ammoName == "762")      return 2.0f;
-    if (ammoName == "m40a1")    return 2.0f;
-    if (ammoName == "uranium")  return 2.0f;
-    if (ammoName == "rockets")  return 5.0f;
-    if (ammoName == "sporeclip")   return 5.0f;
-    if (ammoName == "ARgrenades") return 5.0f;
-    if (ammoName == "shock charges") return 2.0f;
-    if (ammoName == "Hornets") return 2.0f;
+    if (ammoName == "9mm")              return 1.0f;
+    if (ammoName == "357")              return 2.0f;
+    if (ammoName == "buckshot")         return 6.0f; // One per pellet.
+    if (ammoName == "556")              return 1.0f;
+    if (ammoName == "bolts")            return 2.0f;
+    //if (ammoName == "762")            return 2.0f;
+    if (ammoName == "m40a1")            return 2.0f;
+    if (ammoName == "uranium")          return 2.0f;
+    if (ammoName == "rockets")          return 5.0f;
+    if (ammoName == "sporeclip")        return 5.0f;
+    if (ammoName == "ARgrenades")       return 5.0f;
+    if (ammoName == "shock charges")    return 2.0f;
+    if (ammoName == "Hornets")          return 2.0f;
+    if (ammoName == "Hand Grenade")     return 5.0f;
+    if (ammoName == "Trip Mine")        return 10.0f;
+    if (ammoName == "Satchel Charge")   return 10.0f;
     return 1.0f; // Default cost multiplier if ammo type not found.
 }
 
 class DragonsBreathData
 {
     // Ability.
-    private float m_flAbilityMax = 100.0f; // Max activation charges.
+    private float m_flAbilityMax = 100.0f; // Max ability charge.
     private float m_flAbilityCostPerActivation = 100.0f; // Amount of charge to use per activation (Filling rounds). Should match max for single activation only.
-    private float m_flAbilityRechargeTime = 100.0f; // Seconds to fully recharge ability.
-    private float m_flDragonsBreathExplosionDamageBase = 0.10f; // Percentage of weapon damage as added Radius damage.
+    private float m_flAbilityRechargeTime = 120.0f; // Seconds to fully recharge ability.
+    private float m_flDragonsBreathExplosionDamageBase = 0.08f; // Percentage of weapon damage as added Radius damage.
     private float m_flDragonsBreathFireDamageBase = 0.20f; // Percentage of weapon damage as Fire damage per tick damage.
-    private int m_iDragonsBreathFireTicks = 4; // Duration of fire damage DoT for Dragons Breath.
-    private float m_flDragonsBreathFireInterval = 1.00f; // Interval in seconds between DoT ticks.
+    private float m_flDragonsBreathFireTicks = 5.0f; // Duration of fire damage DoT for Dragons Breath.
+    private float m_flDragonsBreathFireInterval = 0.50f; // Interval in seconds between DoT ticks.
     private float m_flDragonsBreathRadius = 25.0f * 16; // Radius of fire damage DoT for Dragons Breath.
 
     // Ammo pool.
@@ -89,14 +81,9 @@ class DragonsBreathData
     private float m_flAbilityCharge = 0.0f; // Used to store current ability charge.
     private float m_flLastToggleTime = 0.0f; // Used for last toggle time.
     private float m_flToggleCooldown = 0.10f; // Used to delay toggling to prevent spam.
-    private float m_flCurrentClip = 0.0f; // Used to track current clip.
-    private float m_flPreviousClip = 0.0f; // Used to track previous clip.
-    private int m_iPreviousAmmoIndex = 0; // Used to track ammo index for non-clip weapons.
-    private int m_iPreviousAmmo = 0; // Used to track previous ammo count for non-clip weapons.
-    private int m_iLastWeaponIndex = -1; // Used to detect weapon switches.
-    private int m_iPendingProcs = 0; // Pending projectile procs waiting on a target hit.
-    private float m_flDirectDamage = 0.0f;
-    private string m_strCurrentAmmoName = ""; // Set per shot based on ammo type.
+    private EHandle m_hLastProjectile; // Last projectile that consumed a round, so one projectile only costs one round.
+    private float m_flLastProjectileTime = 0.0f;
+    private string m_strCurrentAmmoName = ""; // Ammo type of the held weapon.
     private ClassStats@ m_pStats = null;
 
     void UpdateAmmoFromWeapon(CBasePlayer@ pPlayer) // Update ammo name from player's active weapon for HUD display.
@@ -109,9 +96,11 @@ class DragonsBreathData
             m_strCurrentAmmoName = GetAmmoName(ammoType);
     }
 
-    void RecordDirectDamage(CBasePlayer@ pPlayer, float flDamage, int bitsDamageType)
+    // Called from MonsterTakeDamage when the player damages an enemy. Rounds are only spent and effects only applied here.
+    void ProcOnDamage(CBasePlayer@ pPlayer, CBaseEntity@ pVictim, CBaseEntity@ pInflictor, float flDamage, int bitsDamageType)
     {
-        if(pPlayer is null || flDamage <= 0.0f || (bitsDamageType & (DMG_BLAST | DMG_BURN | DMG_SLOWBURN)) != 0)
+        // Our own radius and fire damage is DMG_BURN, which also prevents recursion.
+        if(pPlayer is null || pVictim is null || flDamage <= 0.0f || (bitsDamageType & (DMG_BURN)) != 0)
             return;
 
         CBasePlayerWeapon@ pActiveWeapon = cast<CBasePlayerWeapon@>(pPlayer.m_hActiveItem.GetEntity());
@@ -119,13 +108,31 @@ class DragonsBreathData
             return;
 
         UpdateAmmoFromWeapon(pPlayer);
-        if(!IsProjectileAmmo(m_strCurrentAmmoName))
-            m_flDirectDamage = Math.max(m_flDirectDamage, flDamage);
+
+        // Anything that isn't the player or a weapon dealing the damage is a projectile (rocket, grenade, bolt etc).
+        bool bProjectile = pInflictor !is null && pInflictor.entindex() != pPlayer.entindex() && cast<CBasePlayerWeapon@>(pInflictor) is null;
+        bool bSameProjectile = bProjectile && m_hLastProjectile.GetEntity() is pInflictor && g_Engine.time - m_flLastProjectileTime < 0.1f;
+
+        if(!bSameProjectile)
+        {
+            if(!HasRounds())
+                return;
+
+            ConsumeRound();
+            if(bProjectile)
+            {
+                m_hLastProjectile = EHandle(pInflictor);
+                m_flLastProjectileTime = g_Engine.time;
+            }
+            else
+                m_hLastProjectile = EHandle();
+        }
+
+        ApplyDragonsBreath(pPlayer, pVictim.Center(), flDamage);
     }
 
     bool HasStats() { return m_pStats !is null; }
     bool HasRounds() { return m_flRoundsInPool > 0; }
-    bool HasPendingProcs() { return m_iPendingProcs > 0; }
     float GetRounds() { return m_flRoundsInPool; }
     float GetAbilityCost() { return m_flAbilityCostPerActivation; }
     float GetPerShotCost() { return GetDragonsBreathAmmoCostMultiplier(m_strCurrentAmmoName); }
@@ -160,91 +167,6 @@ class DragonsBreathData
     void Update(CBasePlayer@ pPlayer)
     {
         RechargeAbility();
-
-        CBasePlayerWeapon@ pWeapon = cast<CBasePlayerWeapon@>(pPlayer.m_hActiveItem.GetEntity());
-        if(pWeapon is null)
-        {
-            m_iLastWeaponIndex = -1;
-            return;
-        }
-
-        // Medkit and melee weapons never proc rounds. Reset tracking so switching back re-baselines.
-        if(IsNonFirearmWeapon(pWeapon))
-        {
-            m_iLastWeaponIndex = -1;
-            m_iPendingProcs = 0;
-            m_flDirectDamage = 0.0f;
-            return;
-        }
-
-        UpdateAmmoFromWeapon(pPlayer);
-        float directDamageThisUpdate = m_flDirectDamage;
-        m_flDirectDamage = 0.0f;
-
-        int currentClip = pWeapon.m_iClip;
-        int currentWeaponIdx = pWeapon.entindex();
-        int maxClip = pWeapon.iMaxClip();
-        int ammoTypeIdx = pWeapon.PrimaryAmmoIndex();
-
-        // Reset tracking on weapon switch or first run.
-        if(currentWeaponIdx != m_iLastWeaponIndex)
-        {
-            m_iLastWeaponIndex = currentWeaponIdx;
-            m_flPreviousClip = float(currentClip);
-            m_iPreviousAmmoIndex = ammoTypeIdx;
-            m_iPreviousAmmo = 0;
-            if(ammoTypeIdx >= 0)
-                m_iPreviousAmmo = pPlayer.m_rgAmmo(ammoTypeIdx);
-            m_iPendingProcs = 0; // Discard orphaned projectile procs on weapon switch.
-            return;
-        }
-
-        int ammoConsumed = 0;
-
-        // Detect ammo consumption based on weapon type.
-        if(currentClip != -1 && maxClip != -1 || ammoTypeIdx == -1)
-        {
-            // Clip-based weapon - track clip changes.
-            if(HasRounds() && currentClip < int(m_flPreviousClip))
-            {
-                ammoConsumed = int(m_flPreviousClip) - currentClip;
-            }
-            m_flPreviousClip = float(currentClip);
-        }
-        else if(currentClip == -1 && maxClip == -1 && ammoTypeIdx >= 0)
-        {
-            // Non-clip weapon - track ammo index changes.
-            // When ammo is consumed, the count value decreases.
-            int currentAmmo = pPlayer.m_rgAmmo(ammoTypeIdx);
-            
-            if(m_iPreviousAmmoIndex == ammoTypeIdx)
-            {
-                if(HasRounds() && currentAmmo < m_iPreviousAmmo)
-                {
-                    ammoConsumed = m_iPreviousAmmo - currentAmmo;
-                }
-            }
-            
-            m_iPreviousAmmo = currentAmmo;
-            m_iPreviousAmmoIndex = ammoTypeIdx;
-        }
-
-        if(HasRounds() && ammoConsumed > 0)
-        {
-            for(int i = 0; i < ammoConsumed; i++)
-            {
-                if(!HasRounds()) break;
-                if(IsProjectileAmmo(m_strCurrentAmmoName))
-                {
-                    m_iPendingProcs++;
-                    ConsumeRound(); // Round is spent on fire; proc fires on impact.
-                }
-                else
-                {
-                    ProcExplosionForShot(pPlayer, directDamageThisUpdate);
-                }
-            }
-        }
     }
 
     float GetScaledExplosionDamagePercent()
@@ -268,7 +190,6 @@ class DragonsBreathData
             skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FIREBUG_FIREDAMAGE);
 
         float fireDamagePercent = m_flDragonsBreathFireDamageBase * (1.0f +SKILL_FIREBUG_FIREDAMAGE * skillLevel);
-        //return fireDamagePercent * GetDragonsBreathAmmoMultiplier(m_strCurrentAmmoName);
         return fireDamagePercent;
     }
 
@@ -280,11 +201,11 @@ class DragonsBreathData
     float GetScaledFireDuration() // Calculate scaled fire duration.
     {
         if(m_pStats is null)
-            return m_iDragonsBreathFireTicks * m_flDragonsBreathFireInterval; // Return base duration if no stats.
+            return m_flDragonsBreathFireTicks / m_flDragonsBreathFireInterval; // Return base duration if no stats.
 
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FIREBUG_FIREDURATION);
         float modifier = 1.0f + (SKILL_FIREBUG_FIREDURATION * skillLevel);
-        float baseDuration = m_iDragonsBreathFireTicks * m_flDragonsBreathFireInterval;
+        float baseDuration = m_flDragonsBreathFireTicks / m_flDragonsBreathFireInterval;
 
         return baseDuration * modifier;
     }
@@ -311,21 +232,32 @@ class DragonsBreathData
         if(pPlayer is null)
             return;
 
-        // Apply dynamic light for flash effect.
-        NetworkMessage fireAreaMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, impactPoint);
-            fireAreaMsg.WriteByte(TE_DLIGHT);
-            fireAreaMsg.WriteCoord(impactPoint.x);
-            fireAreaMsg.WriteCoord(impactPoint.y);
-            fireAreaMsg.WriteCoord(impactPoint.z);
-            fireAreaMsg.WriteByte(16); // Radius units * 10.
-            fireAreaMsg.WriteByte(255); // Red.
-            fireAreaMsg.WriteByte(100); // Green.
-            fireAreaMsg.WriteByte(15); // Blue.
-            fireAreaMsg.WriteByte(uint8(1)); // Life * 0.1s.
-            fireAreaMsg.WriteByte(uint8(1)); // Fade speed * 1s.
-            fireAreaMsg.End();
+        g_WeaponFuncs.RadiusDamage(
+            impactPoint,
+            pPlayer.pev,
+            pPlayer.pev,
+            GetScaledExplosionDamage(flDirectDamage),
+            GetFireRadius(),
+            CLASS_PLAYER,
+            DMG_BURN
+        );
 
-        ApplyExplosionDamage(pPlayer.entindex(), impactPoint, flDirectDamage);
+        NetworkMessage msgFireArea(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, impactPoint);
+            msgFireArea.WriteByte(TE_SPRITETRAIL);
+            msgFireArea.WriteCoord(impactPoint.x);
+            msgFireArea.WriteCoord(impactPoint.y);
+            msgFireArea.WriteCoord(impactPoint.z);
+            msgFireArea.WriteCoord(impactPoint.x);
+            msgFireArea.WriteCoord(impactPoint.y);
+            msgFireArea.WriteCoord(impactPoint.z);
+            msgFireArea.WriteShort(GetModelIndex(strDragonsBreathFireSprite));
+            msgFireArea.WriteByte(8); // Count
+            msgFireArea.WriteByte(1); // Life in 0.1's.
+            msgFireArea.WriteByte(3); // Scale in 0.1's.
+            msgFireArea.WriteByte(50); // Velocity along vector in 10's.
+            msgFireArea.WriteByte(25); // Random velocity in 10's.
+        msgFireArea.End();
+
         ApplyDragonsBreathFire(pPlayer, impactPoint, flDirectDamage);
     }
 
@@ -337,8 +269,11 @@ class DragonsBreathData
 
         float fireDamage = GetScaledFireDamage(flDirectDamage);
         float fireInterval = GetFireInterval();
-        int fireTicks = int(GetScaledFireDuration() / fireInterval + 0.5f);
-        if(fireDamage <= 0.0f || fireTicks <= 0)
+        if(fireDamage <= 0.0f || fireInterval <= 0.0f)
+            return;
+
+        float fireTicks = GetScaledFireDuration() / fireInterval;
+        if(fireTicks <= 0.0f)
             return;
 
         float fireRadius = GetFireRadius();
@@ -416,75 +351,6 @@ class DragonsBreathData
         m_flLastToggleTime = 0.0f;
     }
 
-    void ProcPendingAtTarget(CBasePlayer@ pPlayer, Vector targetPos, float flDirectDamage)
-    {
-        if(m_iPendingProcs <= 0)
-            return;
-
-        m_iPendingProcs--; // Decrement before firing to prevent recursion.
-        FireExplosionVisuals(pPlayer, targetPos, 10);
-        ApplyDragonsBreath(pPlayer, targetPos, flDirectDamage);
-    }
-
-    private bool IsProjectileAmmo(const string&in ammoName)
-    {
-        return IsDragonsBreathProjectileAmmo(ammoName);
-    }
-
-    private void ProcExplosionForShot(CBasePlayer@ pPlayer, float flDirectDamage)
-    {
-        if(m_strCurrentAmmoName == "buckshot")
-        {
-            const int SHOTGUN_PELLETS = 6;
-            for(int p = 0; p < SHOTGUN_PELLETS; p++)
-            {
-                Vector impactPoint = GetAimImpact(pPlayer, true);
-                FireExplosionVisuals(pPlayer, impactPoint, 6);
-                ApplyDragonsBreath(pPlayer, impactPoint, flDirectDamage);
-            }
-            ConsumeRound();
-        }
-        else
-        {
-            Vector impactPoint = GetAimImpact(pPlayer, false);
-            FireExplosionVisuals(pPlayer, impactPoint, 10);
-            ApplyDragonsBreath(pPlayer, impactPoint, flDirectDamage);
-            ConsumeRound();
-        }
-    }
-
-    private Vector GetAimImpact(CBasePlayer@ pPlayer, bool bSpread)
-    {
-        Vector vecSrc = pPlayer.GetGunPosition();
-        Math.MakeVectors(pPlayer.pev.v_angle);
-        Vector vecAiming = g_Engine.v_forward;
-
-        if(bSpread)
-            vecAiming = vecAiming + Vector(Math.RandomFloat(-0.05f, 0.05f), Math.RandomFloat(-0.05f, 0.05f), Math.RandomFloat(-0.05f, 0.05f));
-
-        TraceResult tr;
-        g_Utility.TraceLine(vecSrc, vecSrc + vecAiming * 8192, dont_ignore_monsters, pPlayer.edict(), tr);
-
-        if(tr.pHit !is null && g_EntityFuncs.Instance(tr.pHit) !is null)
-            return tr.vecEndPos - (vecAiming * 2);
-
-        return tr.vecEndPos;
-    }
-
-    private void FireExplosionVisuals(CBasePlayer@ pPlayer, Vector impactPoint, int scale)
-    {
-        g_SoundSystem.PlaySound(pPlayer.edict(), CHAN_STATIC, strDragonsBreathImpactSound, 0.6f, ATTN_NORM, 0, PITCH_NORM + Math.RandomLong(-5, 5), 0, true, impactPoint);
-
-        NetworkMessage msgExp(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, impactPoint);
-            msgExp.WriteByte(TE_SPRITE);
-            msgExp.WriteCoord(impactPoint.x);
-            msgExp.WriteCoord(impactPoint.y);
-            msgExp.WriteCoord(impactPoint.z);
-            msgExp.WriteShort(GetModelIndex(strDragonsBreathExplosionSprite));
-            msgExp.WriteByte(scale);
-            msgExp.WriteByte(180);
-        msgExp.End();
-    }
 }
 
 void UpdateFirebugs()
@@ -519,16 +385,16 @@ void UpdateFirebugs()
     }
 }
 
-bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flDamage, float flInterval, int iTicks)
+bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flDamage, float flInterval, float flTicks)
 {
-    if(pTarget is null || pOwner is null || flDamage <= 0.0f || iTicks <= 0)
+    if(pTarget is null || pOwner is null || flDamage <= 0.0f || flInterval <= 0.0f || flTicks <= 0.0f)
         return false;
 
     for(int i = int(g_DragonsBreathBurns.length()) - 1; i >= 0; i--)
     {
         DragonsBreathBurn@ burn = g_DragonsBreathBurns[i];
         CBaseEntity@ existingTarget = burn.hTarget.GetEntity();
-        if(existingTarget is null || !existingTarget.IsAlive() || burn.iTicksRemaining <= 0)
+        if(existingTarget is null || !existingTarget.IsAlive() || burn.flTicksRemaining <= 0.0f)
         {
             g_DragonsBreathBurns.removeAt(i);
             continue;
@@ -536,8 +402,14 @@ bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flD
 
         if(existingTarget is pTarget)
         {
-            burn.iTicksRemaining = iTicks;
-            burn.flNextTick = g_Engine.time + burn.flInterval;
+            if(flDamage > burn.flDamage)
+            {
+                burn.flDamage = flDamage;
+                burn.hOwner = EHandle(pOwner); // Credit the stronger hit's owner.
+            }
+
+            burn.flTicksRemaining = flTicks;
+            burn.flNextTick = g_Engine.time + burn.flInterval * Math.min(1.0f, flTicks);
             return true;
         }
     }
@@ -547,8 +419,8 @@ bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flD
     burn.hOwner = EHandle(pOwner);
     burn.flDamage = flDamage;
     burn.flInterval = flInterval;
-    burn.flNextTick = g_Engine.time + flInterval;
-    burn.iTicksRemaining = iTicks;
+    burn.flNextTick = g_Engine.time + flInterval * Math.min(1.0f, flTicks);
+    burn.flTicksRemaining = flTicks;
     g_DragonsBreathBurns.insertLast(burn);
     return true;
 }
@@ -570,10 +442,12 @@ void ShowDragonsBreathBurn(CBaseEntity@ pTarget)
         msgFireArea.WriteShort(GetModelIndex(strDragonsBreathFireSprite));
         msgFireArea.WriteByte(3); // Count
         msgFireArea.WriteByte(1); // Life in 0.1's.
-        msgFireArea.WriteByte(3); // Scale in 0.1's.
-        msgFireArea.WriteByte(15); // Velocity along vector in 10's.
-        msgFireArea.WriteByte(20); // Random velocity in 10's.
+        msgFireArea.WriteByte(2); // Scale in 0.1's.
+        msgFireArea.WriteByte(30); // Velocity along vector in 10's.
+        msgFireArea.WriteByte(15); // Random velocity in 10's.
     msgFireArea.End();
+
+    g_SoundSystem.PlaySound(pTarget.edict(), CHAN_STATIC, strDragonsBreathFireSound, 0.6f, ATTN_NORM, 0, PITCH_NORM + Math.RandomLong(-5, 5));
 }
 
 void UpdateDragonsBreathBurns()
@@ -588,7 +462,7 @@ void UpdateDragonsBreathBurns()
         CBaseEntity@ pOwner = burn.hOwner.GetEntity();
         CBaseMonster@ pMonster = cast<CBaseMonster@>(pTarget);
 
-        if(pMonster is null || !pMonster.IsAlive() || burn.iTicksRemaining <= 0)
+        if(pMonster is null || !pMonster.IsAlive() || burn.flTicksRemaining <= 0.0f)
         {
             g_DragonsBreathBurns.removeAt(i);
             continue;
@@ -606,57 +480,16 @@ void UpdateDragonsBreathBurns()
         CBaseEntity@ attacker = pOwner is null ? pWorld : pOwner;
         if(attacker !is null)
         {
-            pMonster.TakeDamage(attacker.pev, attacker.pev, burn.flDamage, DMG_BURN);
+            pMonster.TakeDamage(attacker.pev, attacker.pev, burn.flDamage * Math.min(1.0f, burn.flTicksRemaining), DMG_BURN);
             ShowDragonsBreathBurn(pMonster);
         }
 
-        burn.iTicksRemaining--;
-        if(burn.iTicksRemaining <= 0)
+        burn.flTicksRemaining -= Math.min(1.0f, burn.flTicksRemaining);
+        if(burn.flTicksRemaining <= 0.0f)
             g_DragonsBreathBurns.removeAt(i);
         else
-            burn.flNextTick = currentTime + burn.flInterval;
+            burn.flNextTick = currentTime + burn.flInterval * Math.min(1.0f, burn.flTicksRemaining);
     }
-}
-
-void ApplyExplosionDamage(int playerIdx, Vector impactPoint, float flDirectDamage)
-{
-    CBasePlayer@ pPlayer = cast<CBasePlayer@>(g_EntityFuncs.Instance(playerIdx));
-    if(pPlayer is null)
-        return;
-
-    string steamId = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-    if(!g_PlayerDragonsBreath.exists(steamId))
-        return;
-
-    DragonsBreathData@ dragonsBreath = cast<DragonsBreathData@>(g_PlayerDragonsBreath[steamId]);
-    if(dragonsBreath is null)
-        return;
-
-    g_WeaponFuncs.RadiusDamage(
-        impactPoint,
-        pPlayer.pev,
-        pPlayer.pev,
-        dragonsBreath.GetScaledExplosionDamage(flDirectDamage),
-        dragonsBreath.GetFireRadius(),
-        CLASS_PLAYER,
-        DMG_BLAST
-    );
-
-    NetworkMessage msgFireArea(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, impactPoint);
-        msgFireArea.WriteByte(TE_SPRITETRAIL);
-        msgFireArea.WriteCoord(impactPoint.x);
-        msgFireArea.WriteCoord(impactPoint.y);
-        msgFireArea.WriteCoord(impactPoint.z);
-        msgFireArea.WriteCoord(impactPoint.x);
-        msgFireArea.WriteCoord(impactPoint.y);
-        msgFireArea.WriteCoord(impactPoint.z);
-        msgFireArea.WriteShort(GetModelIndex(strDragonsBreathFireSprite));
-        msgFireArea.WriteByte(2);
-        msgFireArea.WriteByte(1);
-        msgFireArea.WriteByte(5);
-        msgFireArea.WriteByte(50);
-        msgFireArea.WriteByte(50);
-    msgFireArea.End();
 }
 
 // Melee weapons have no primary ammo index (-1) and the medkit uses health ammo, so Dragon's Breath ignores both.
@@ -688,5 +521,8 @@ string GetAmmoName(int ammoType)
     if(ammoType == g_PlayerFuncs.GetAmmoIndex("ARgrenades"))    return "ARgrenades";
     if(ammoType == g_PlayerFuncs.GetAmmoIndex("shock charges")) return "shock charges";
     if(ammoType == g_PlayerFuncs.GetAmmoIndex("Hornets"))       return "Hornets";
+    if(ammoType == g_PlayerFuncs.GetAmmoIndex("Hand Grenade"))  return "Hand Grenade";
+    if(ammoType == g_PlayerFuncs.GetAmmoIndex("Trip Mine"))     return "Trip Mine";
+    if(ammoType == g_PlayerFuncs.GetAmmoIndex("Satchel Charge")) return "Satchel Charge";
     return "";
 }
