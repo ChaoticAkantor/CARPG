@@ -45,16 +45,16 @@ float GetDragonsBreathAmmoCostMultiplier(const string& in ammoName)
     if (ammoName == "357")              return 2.0f;
     if (ammoName == "buckshot")         return 6.0f; // One per pellet.
     if (ammoName == "556")              return 1.0f;
-    if (ammoName == "bolts")            return 2.0f;
+    if (ammoName == "bolts")            return 5.0f;
     //if (ammoName == "762")            return 2.0f;
     if (ammoName == "m40a1")            return 2.0f;
     if (ammoName == "uranium")          return 2.0f;
-    if (ammoName == "rockets")          return 5.0f;
-    if (ammoName == "sporeclip")        return 5.0f;
-    if (ammoName == "ARgrenades")       return 5.0f;
+    if (ammoName == "rockets")          return 10.0f;
+    if (ammoName == "sporeclip")        return 10.0f;
+    if (ammoName == "ARgrenades")       return 10.0f;
     if (ammoName == "shock charges")    return 2.0f;
     if (ammoName == "Hornets")          return 2.0f;
-    if (ammoName == "Hand Grenade")     return 5.0f;
+    if (ammoName == "Hand Grenade")     return 10.0f;
     if (ammoName == "Trip Mine")        return 10.0f;
     if (ammoName == "Satchel Charge")   return 10.0f;
     return 1.0f; // Default cost multiplier if ammo type not found.
@@ -66,8 +66,8 @@ class DragonsBreathData
     private float m_flAbilityMax = 100.0f; // Max ability charge.
     private float m_flAbilityCostPerActivation = 100.0f; // Amount of charge to use per activation (Filling rounds). Should match max for single activation only.
     private float m_flAbilityRechargeTime = 120.0f; // Seconds to fully recharge ability.
-    private float m_flDragonsBreathExplosionDamageBase = 0.10f; // Percentage of weapon damage as added Radius damage.
-    private float m_flDragonsBreathFireDamageBase = 0.20f; // Percentage of weapon damage as Fire damage per tick damage.
+    private float m_flDragonsBreathExplosionDamageBase = 0.05f; // Percentage of weapon damage as added Radius damage.
+    private float m_flDragonsBreathFireDamageBase = 0.15f; // Percentage of weapon damage as Fire damage per tick damage.
     private float m_flDragonsBreathFireTicks = 5.0f; // Duration of fire damage DoT for Dragons Breath.
     private float m_flDragonsBreathFireInterval = 0.50f; // Interval in seconds between DoT ticks.
     private float m_flDragonsBreathRadius = 25.0f * 16; // Radius of fire damage DoT for Dragons Breath.
