@@ -209,7 +209,8 @@ string GetClassDescription(PlayerClass pClass)
         case PlayerClass::CLASS_FIREBUG:
             return
                 "{Dragon's Breath Ammo}.\n\n"
-                "Dragon's Breath rounds, which grant added explosive damage and a damage over time effect to non-throwable weapons.\n"
+                "Dragon's Breath rounds, which grant added damage and a damage over time effect to ALL weapons.\n"
+                "Added damage and damage over time only apply to direct hits, but added damage is dealt in a radius.\n"
                 "Activating the ability will consume all charge and add more rounds to the ammo pool.\n"
                 "Shots consume a number of rounds based on the ammo type used.\n"
                 "More skills can be unlocked to add extra effects to this ability.\n"
