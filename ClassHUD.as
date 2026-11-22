@@ -86,6 +86,9 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         
                         resourceInfo += "[Heal: " + formatFloat(healingAura.GetScaledHealAmount(), "f", 0, 2) + "%" + "] ";
 
+                        if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_MEDIC_OVERHEAL) > 0)
+                            resourceInfo += "[Overheal: " + formatFloat((healingAura.GetScaledOverhealPercent() - 1.0f) * 100.0f, "f", 0, 2) + "%]\n";
+
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_MEDIC_HEALREGEN) > 0)
                             resourceInfo += "[Regen: " + formatFloat(healingAura.GetScaledRegenAmount(), "f", 0, 2) + "%/s]\n";
 
