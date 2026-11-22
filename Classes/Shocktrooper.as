@@ -17,13 +17,17 @@ dictionary g_ShockRifleData;
 class ShockRifleData 
 {
     // Shocktrooper ability scaling values.
-    private float m_flAbilityMax = 100.0f; // Ability max charge.
-    private float m_flAbilityRechargeTime = 60.0f; // Seconds to fully recharge ability.
+    private float m_flAbilityMax = 100.0f; // Ability max charge (has no bearing on ability scaling for shocktrooper).
+    private float m_flBaseMaxAmmo = 200.0f; // Base maximum ammo for the shock rifle.
+    private float m_flAbilityRechargeTime = 120.0f; // Seconds to fully recharge ability.
+
+    // Damage Charge Skill.
+    private float m_flBaseDamageAbilityCharge = 0.03f; // Percent of damage dealt converted to ability charge.
 
     // Displacer Skill.
     private float m_flDisplacerDamage = 100.0f; // Damage dealt by the displacer portal.
     private float m_flDisplacerRadius = 600.0f; // Radius of the displacer portal damage.
-    private float m_flDisplacerCooldown = 60.0f; // Base cooldown between displacer portals.
+    private float m_flDisplacerCooldown = 90.0f; // Base cooldown between displacer portals.
 
     // Lightning Strike Skill.
     private float m_flLightningStrikeRadius = 150.0f * 16.0f; // Radius of the area strike in units.
@@ -64,22 +68,6 @@ class ShockRifleData
         if (m_flAbilityCharge > m_flAbilityMax)
             m_flAbilityCharge = m_flAbilityMax;
     }
-
-    void Update(CBasePlayer@ pPlayer)
-    {
-        if(pPlayer is null || !pPlayer.IsConnected())
-            return;
-
-        DisplacerTimerTick();
-
-        // Only recharge when shock rifle is NOT equipped.
-        CBasePlayerItem@ pItem = pPlayer.HasNamedPlayerItem("weapon_shockrifle");
-        if(pItem is null)
-        {
-            RechargeAbility();
-            m_flLastUseTime = 0.0f; // Reset last use time to prevent cooldown issues.
-        }
-    }
     
     float GetScaledDamage()
     {
@@ -98,15 +86,25 @@ class ShockRifleData
     float GetScaledMaxAmmo()
     {
         if(m_pStats is null)
-            return 100.0f; // Base max ammo if no stats.
+            return m_flBaseMaxAmmo; // Base max ammo if no stats.
 
-        float maxAmmo = 100.0f; // Default max ammo.
+        float maxAmmo = m_flBaseMaxAmmo; // Default max ammo.
             
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_SHOCK_CAPACITY);
         float skillPower = SKILL_SHOCK_CAPACITY; // Bonus capacity based on skill level.
         float modifier = maxAmmo * (1.0f + skillPower * skillLevel);
 
         return modifier;
+    }
+
+    float GetScaledDamageAbilityCharge()
+    {
+        if(m_pStats is null)
+            return m_flBaseDamageAbilityCharge;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE);
+        float skillPower = SKILL_SHOCK_DAMAGEABILITYCHARGE;
+        return m_flBaseDamageAbilityCharge * (1.0f + skillPower * skillLevel);
     }
 
     float GetScaledLightningDamage()
@@ -187,6 +185,38 @@ class ShockRifleData
         g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_WEAPON, strShockDisplacerSound, 1.0f, ATTN_NORM);
     }
 
+    float ProcessDamageAbilityCharge(CBasePlayer@ pPlayer, float damageDealt)
+    {
+        if(pPlayer is null)
+            return 0.0f;
+
+        if(m_pStats is null) // If no stats, no damage ability charge.
+            return 0.0f;
+
+        float damageAbilityChargeMult = GetScaledDamageAbilityCharge();
+        float gainAmount = damageDealt * damageAbilityChargeMult;
+
+        // Add to current charge, capped at max.
+        m_flAbilityCharge = Math.min(m_flAbilityCharge + gainAmount, m_flAbilityMax);
+
+        return gainAmount;
+    }
+
+    void Update(CBasePlayer@ pPlayer)
+    {
+        if(pPlayer is null || !pPlayer.IsConnected())
+            return;
+
+        DisplacerTimerTick();
+
+        // Only recharge when shock rifle is NOT equipped.
+        CBasePlayerItem@ pItem = pPlayer.HasNamedPlayerItem("weapon_shockrifle");
+        if(pItem is null)
+        {
+            RechargeAbility();
+            m_flLastUseTime = 0.0f; // Reset last use time to prevent cooldown issues.
+        }
+    }
 
     void EquipShockRifle(CBasePlayer@ pPlayer)
     {
@@ -301,7 +331,7 @@ class ShockRifleData
                 dlight.WriteCoord(hitPos.x);
                 dlight.WriteCoord(hitPos.y);
                 dlight.WriteCoord(hitPos.z);
-                dlight.WriteByte(int(32)); // Radius.
+                dlight.WriteByte(int(25)); // Radius.
                 dlight.WriteByte(0); // R
                 dlight.WriteByte(150); // G
                 dlight.WriteByte(255); // B
