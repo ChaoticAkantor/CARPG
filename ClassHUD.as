@@ -362,10 +362,13 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         resourceInfo += "[Cost: " + dragonsBreath.GetPerShotCost() + "]\n";
                         if(dragonsBreath.HasRounds())
                         {
-                            resourceInfo += "[Radius DMG: " + formatFloat(dragonsBreath.GetScaledExplosionDamagePercent() * 100.0f, "f", 0, 1) + "%] ";
+                            resourceInfo += "[Radius DMG: " + formatFloat(dragonsBreath.GetScaledExplosionDamagePercent() * 100.0f, "f", 0, 2) + "%] ";
 
                             if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_FIREBUG_FIREDAMAGE) > 0)
-                                resourceInfo += "[Fire DMG: " + formatFloat(dragonsBreath.GetScaledFireDamagePercent() * 100.0f, "f", 0, 2) + "%/s]";
+                                resourceInfo += "[Fire DMG: " + formatFloat(dragonsBreath.GetScaledFireDamagePercent() * 100.0f, "f", 0, 2) + "%/s]\n";
+
+                            if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_FIREBUG_FIREDURATION) > 0)
+                                resourceInfo += "[Fire Duration: " + formatFloat(dragonsBreath.GetScaledFireDuration(), "f", 0, 2) + "s] ";
                         }
                     }
                 }
