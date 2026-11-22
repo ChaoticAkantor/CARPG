@@ -8,7 +8,7 @@ This is our core file.
 */
 
 
-// Includes now all in one file.
+// Includes to load other files.
 #include "Includes"
 
 const float flSchedulerInterval = 0.1f;
@@ -87,8 +87,8 @@ void MapInit() // When a new map is started, all scripts are initialized by call
     InitializeAmmoRegen();
     InitializeRecovery();
     g_ModelIndexCache.deleteAll(); // Indices are only valid for the map they were precached on.
-    PrecacheMonster(); // Precache monsters first, incase anything is model swapped.
-    PrecacheAll(); // Precache everything else needed for plugin.
+    PrecacheMonster(); // Precache monsters and then also our model swaps.
+    PrecacheClass(); // Precache class assets.
 }
 
 void MapActivate() // Like MapInit, only called after all mapper placed entities have been activated and the sound list has been written.
@@ -251,13 +251,12 @@ void PrecacheMonster()
 
     // Robomancer Minions.
     g_Game.PrecacheMonster("monster_robogrunt", true);
-    //g_Game.PrecacheMonster("monster_human_medic_ally", true); // For model swap.
 
     // Necromancer Minions.
-    g_Game.PrecacheMonster("monster_headcrab", true);
-    g_Game.PrecacheMonster("monster_zombie", true); // Does not use this model!
-    g_Game.PrecacheMonster("monster_alien_slave", true); // Does not use this model!
-    g_Game.PrecacheMonster("monster_gonome", true); // Does not use this model!
+    g_Game.PrecacheMonster("monster_headcrab", true); // Does not use original model!
+    g_Game.PrecacheMonster("monster_zombie", true); // Does not use original model!
+    g_Game.PrecacheMonster("monster_alien_slave", true); // Does not use original model!
+    g_Game.PrecacheMonster("monster_gonome", true); // Does not use original model!
     
     // Xenomancer Minions.
     g_Game.PrecacheMonster("monster_houndeye", true);
@@ -268,15 +267,38 @@ void PrecacheMonster()
     g_Game.PrecacheMonster("monster_alien_grunt", true); // Currently unused due to hornet owner damage bug.
 
     // Swarmer Snarks.
-    g_Game.PrecacheMonster("monster_snark", true);
+    g_Game.PrecacheMonster("monster_snark", true); // Does not use original model!
 
     // Misc.
-    g_Game.PrecacheMonster("monster_rat", true);
+    g_Game.PrecacheMonster("monster_rat", true); // Just incase.
+    g_Game.PrecacheOther("rpg_rocket"); // Precache RPG's for Sentry.
+
+    // Precache models that are swapped and don't use originals.
+    PrecacheModelIndexed(strRobogruntModelF);
+    PrecacheModelIndexed(strRobogruntModelChromegibs); // Used for Frostguard, needs moving into it's file!
+    PrecacheModelIndexed(strHeadcrabSpiderModel);
+    PrecacheModelIndexed(strHeadcrabHandModel);
+    PrecacheModelIndexed(strZombieModel);
+    PrecacheModelIndexed(strSkeletonModel);
+    PrecacheModelIndexed(strGonomeModel);
+    PrecacheModelIndexed(strSnarkModel);
+    PrecacheModelIndexed(strSnarkRatModel);
+
+    // Evolution Skill.
+    PrecacheModelIndexed(strHoundeyeModelEvolution);
+    PrecacheModelIndexed(strPitdroneModelEvolution);
+    PrecacheModelIndexed(strBullsquidModelEvolution);
+    PrecacheModelIndexed(strShocktrooperModelEvolution);
+    PrecacheModelIndexed(strBabygargModelEvolution);
+
+    // Classic Mode.
+    PrecacheModelIndexed(strRobogruntModelClassicShell);
+    PrecacheModelIndexed(strRobogruntModelClassicShotgunShell);  
 }
 
-void PrecacheAll()
+void PrecacheClass()
 {
-    PrecacheModelIndexed("sprites/tinyspit.spr"); // Attempt to fix tinyspit model index error.
+    //PrecacheModelIndexed("sprites/tinyspit.spr"); // Attempt to fix tinyspit model index error.
 
 
     // CARPG Systems Precache.
@@ -293,8 +315,7 @@ void PrecacheAll()
         PrecacheModelIndexed(strHealAuraPoisonEffectSprite);
 
         // Sounds.
-        g_SoundSystem.PrecacheSound(strHealAuraToggleSound);
-        g_SoundSystem.PrecacheSound(strHealAuraActiveSound);
+        g_SoundSystem.PrecacheSound(strHealAuraActivateSound);
         g_SoundSystem.PrecacheSound(strHealSound);
         g_SoundSystem.PrecacheSound(strReviveSound);
         g_SoundSystem.PrecacheSound(strPoisonSound);
@@ -359,326 +380,6 @@ void PrecacheAll()
         // Sounds.
         g_SoundSystem.PrecacheSound(strDragonsBreathActivateSound);
         g_SoundSystem.PrecacheSound(strDragonsBreathImpactSound);
-
-    // Precache for all spawnable NPC's.
-    // Sentry.
-
-        // Models/Sprites.
-        PrecacheModelIndexed(strSentryModel);
-        PrecacheModelIndexed(strSentryGibs);
-        g_Game.PrecacheOther("rpg_rocket");
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strSentryCreate);
-        g_SoundSystem.PrecacheSound(strSentryRecall);
-        g_SoundSystem.PrecacheSound(strSentryFire);
-        g_SoundSystem.PrecacheSound(strSentryPing);
-        g_SoundSystem.PrecacheSound(strSentryActive);
-        g_SoundSystem.PrecacheSound(strSentryDie);
-        g_SoundSystem.PrecacheSound(strSentryDeploy);
-        g_SoundSystem.PrecacheSound(strSentrySpinUp);
-        g_SoundSystem.PrecacheSound(strSentrySpinDown);
-        g_SoundSystem.PrecacheSound(strSentrySearch);
-        g_SoundSystem.PrecacheSound(strSentryAlert);
-
-    // Robogrunt.
-        // Models/Sprites.
-        PrecacheModelIndexed(strRobogruntModel);
-        PrecacheModelIndexed(strRobogruntModelF);
-        PrecacheModelIndexed(strRobogruntRope);
-        PrecacheModelIndexed(strRobogruntModelChromegibs);
-        PrecacheModelIndexed(strRobogruntModelComputergibs);
-        PrecacheModelIndexed(strRobogruntModelShell);
-        PrecacheModelIndexed(strRobogruntModelShotgunShell);
-        PrecacheModelIndexed(strRobogruntModelClassicShell);
-        PrecacheModelIndexed(strRobogruntModelClassicShotgunShell);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strRobogruntSoundDeath);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundDeath2);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundButton2);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundButton3);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundBeam);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundCreate);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundRepair);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundKick);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundMP5);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundM16);
-        g_SoundSystem.PrecacheSound(strRobogruntSoundReload);
-
-    // Headcrab
-        // Models/Sprites.
-        PrecacheModelIndexed(strHeadcrabSpiderModel);
-        PrecacheModelIndexed(strHeadcrabHandModel);
-
-    // Zombie.
-        // Models/Sprites.
-        PrecacheModelIndexed(strZombieModel);
-        PrecacheModelIndexed(strZombieModelGibs);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strZombieSoundClawMiss1);
-        g_SoundSystem.PrecacheSound(strZombieSoundClawMiss2);
-        g_SoundSystem.PrecacheSound(strZombieSoundClawStrike1);
-        g_SoundSystem.PrecacheSound(strZombieSoundClawStrike2);
-        g_SoundSystem.PrecacheSound(strZombieSoundClawStrike3);
-        g_SoundSystem.PrecacheSound(strZombieSoundAlert10);
-        g_SoundSystem.PrecacheSound(strZombieSoundAlert20);
-        g_SoundSystem.PrecacheSound(strZombieSoundAlert30);
-        g_SoundSystem.PrecacheSound(strZombieSoundAttack1);
-        g_SoundSystem.PrecacheSound(strZombieSoundAttack2);
-        g_SoundSystem.PrecacheSound(strZombieSoundIdle1);
-        g_SoundSystem.PrecacheSound(strZombieSoundIdle2);
-        g_SoundSystem.PrecacheSound(strZombieSoundIdle3);
-        g_SoundSystem.PrecacheSound(strZombieSoundIdle4);
-        g_SoundSystem.PrecacheSound(strZombieSoundPain1);
-        g_SoundSystem.PrecacheSound(strZombieSoundPain2);
-
-    // Skeleton (Vortigaunt).
-        // Models/Sprites.
-        PrecacheModelIndexed(strSkeletonModel);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strSkeletonSoundShoot1);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundBite);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundWord3);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundWord4);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundWord5);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundWord7);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundPain1);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundPain2);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundDie1);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundDie2);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundZap1);
-        g_SoundSystem.PrecacheSound(strSkeletonSoundZap4);
-
-
-    // Gonome.
-        // Models/Sprites.
-        PrecacheModelIndexed(strGonomeModel);
-        PrecacheModelIndexed(strGonomeSpriteSpit);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strGonomeSoundSpit1);
-        g_SoundSystem.PrecacheSound(strGonomeSoundDeath2);
-        g_SoundSystem.PrecacheSound(strGonomeSoundDeath3);
-        g_SoundSystem.PrecacheSound(strGonomeSoundDeath4);
-        g_SoundSystem.PrecacheSound(strGonomeSoundIdle1);
-        g_SoundSystem.PrecacheSound(strGonomeSoundIdle2);
-        g_SoundSystem.PrecacheSound(strGonomeSoundIdle3);
-        g_SoundSystem.PrecacheSound(strGonomeSoundPain1);
-        g_SoundSystem.PrecacheSound(strGonomeSoundPain2);
-        g_SoundSystem.PrecacheSound(strGonomeSoundPain3);
-        g_SoundSystem.PrecacheSound(strGonomeSoundPain4);
-        g_SoundSystem.PrecacheSound(strGonomeSoundMelee1);
-        g_SoundSystem.PrecacheSound(strGonomeSoundMelee2);
-        g_SoundSystem.PrecacheSound(strGonomeSoundRun);
-        g_SoundSystem.PrecacheSound(strGonomeSoundEat);
-
-    // Houndeye.
-        // Models/Sprites.
-        PrecacheModelIndexed(strHoundeyeModel);
-        PrecacheModelIndexed(strHoundeyeSpriteShockwave);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAlert1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAlert2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAlert3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAttack1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAttack2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundAttack3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundBlast1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundBlast2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundBlast3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundDie1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundDie2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundDie3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundHunt1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundHunt2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundHunt3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundHunt4);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundIdle1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundIdle2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundIdle3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundIdle4);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundPain1);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundPain2);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundPain3);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundPain4);
-        g_SoundSystem.PrecacheSound(strHoundeyeSoundPain5);
-
-    // Pitdrone.
-        // Models/Sprites.
-        PrecacheModelIndexed(strPitdroneModel);
-        PrecacheModelIndexed(strPitdroneModelGibs);
-        PrecacheModelIndexed(strPitdroneModelSpike);
-        PrecacheModelIndexed(strPitdroneSpikeTrail);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strPitdroneSoundAttackSpike1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundAlert1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundAlert2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundAlert3);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundIdle1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundIdle2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundIdle3);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundDie1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundDie2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundDie3);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundBite2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundPain1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundPain2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundPain3);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundPain4);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundMelee1);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundMelee2);
-        g_SoundSystem.PrecacheSound(strPitdroneSoundEat);
-
-    // Bullsquid.
-        // Models/Sprites.
-        PrecacheModelIndexed(strBullsquidModel);
-        PrecacheModelIndexed(strBullsquidSpriteTinyspit);
-        PrecacheModelIndexed(strBullsquidSpriteBigspit);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strBullsquidAcid1);
-        g_SoundSystem.PrecacheSound(strBullsquidAcid2);
-        g_SoundSystem.PrecacheSound(strBullsquidAttack1);
-        g_SoundSystem.PrecacheSound(strBullsquidAttack2);
-        g_SoundSystem.PrecacheSound(strBullsquidAttack3);
-        g_SoundSystem.PrecacheSound(strBullsquidAttackGrowl);
-        g_SoundSystem.PrecacheSound(strBullsquidAttackGrowl2);
-        g_SoundSystem.PrecacheSound(strBullsquidAttackGrowl3);
-        g_SoundSystem.PrecacheSound(strBullsquidBite1);
-        g_SoundSystem.PrecacheSound(strBullsquidBite2);
-        g_SoundSystem.PrecacheSound(strBullsquidBite3);
-        g_SoundSystem.PrecacheSound(strBullsquidDie1);
-        g_SoundSystem.PrecacheSound(strBullsquidDie2);
-        g_SoundSystem.PrecacheSound(strBullsquidDie3);
-        g_SoundSystem.PrecacheSound(strBullsquidIdle1);
-        g_SoundSystem.PrecacheSound(strBullsquidIdle2);
-        g_SoundSystem.PrecacheSound(strBullsquidIdle3);
-        g_SoundSystem.PrecacheSound(strBullsquidIdle4);
-        g_SoundSystem.PrecacheSound(strBullsquidIdle5);
-        g_SoundSystem.PrecacheSound(strBullsquidSoundPain1);
-        g_SoundSystem.PrecacheSound(strBullsquidSoundPain2);
-        g_SoundSystem.PrecacheSound(strBullsquidSoundPain3);
-        g_SoundSystem.PrecacheSound(strBullsquidSoundPain4);
-        g_SoundSystem.PrecacheSound(strBullsquidSpithit1);
-        g_SoundSystem.PrecacheSound(strBullsquidSpithit2);
-        g_SoundSystem.PrecacheSound(strBullsquidSpithit3);
-
-    // Shocktrooper.
-        // Models/Sprites.
-        PrecacheModelIndexed(strShocktrooperModel);
-        PrecacheModelIndexed(strShocktrooperModelGibs);
-        PrecacheModelIndexed(strShocktrooperSpriteMuzzleshock);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strShocktrooperBlis);
-        g_SoundSystem.PrecacheSound(strShocktrooperDit);
-        g_SoundSystem.PrecacheSound(strShocktrooperDup);
-        g_SoundSystem.PrecacheSound(strShocktrooperGa);
-        g_SoundSystem.PrecacheSound(strShocktrooperHyu);
-        g_SoundSystem.PrecacheSound(strShocktrooperKa);
-        g_SoundSystem.PrecacheSound(strShocktrooperKiml);
-        g_SoundSystem.PrecacheSound(strShocktrooperKss);
-        g_SoundSystem.PrecacheSound(strShocktrooperKu);
-        g_SoundSystem.PrecacheSound(strShocktrooperKur);
-        g_SoundSystem.PrecacheSound(strShocktrooperKyur);
-        g_SoundSystem.PrecacheSound(strShocktrooperMub);
-        g_SoundSystem.PrecacheSound(strShocktrooperPuh);
-        g_SoundSystem.PrecacheSound(strShocktrooperPur);
-        g_SoundSystem.PrecacheSound(strShocktrooperRas);
-        g_SoundSystem.PrecacheSound(strShocktrooperThirv);
-        g_SoundSystem.PrecacheSound(strShocktrooperWirt);
-        g_SoundSystem.PrecacheSound(strShocktrooperFire);
-        g_SoundSystem.PrecacheSound(strShocktrooperAttack);
-        g_SoundSystem.PrecacheSound(strShocktrooperDie1);
-        g_SoundSystem.PrecacheSound(strShocktrooperDie2);
-        g_SoundSystem.PrecacheSound(strShocktrooperDie3);
-        g_SoundSystem.PrecacheSound(strShocktrooperDie4);
-        g_SoundSystem.PrecacheSound(strShocktrooperPain1);
-        g_SoundSystem.PrecacheSound(strShocktrooperPain2);
-        g_SoundSystem.PrecacheSound(strShocktrooperPain3);
-        g_SoundSystem.PrecacheSound(strShocktrooperPain4);
-        g_SoundSystem.PrecacheSound(strShocktrooperPain5);
-
-    // Baby Gargantua.
-        //Models/Sprites.
-        PrecacheModelIndexed(strBabyGargModel);
-        PrecacheModelIndexed(strBabyGargModelGibs);
-        PrecacheModelIndexed(strBabyGargSpriteEye);
-        PrecacheModelIndexed(strBabyGargSpriteBeam);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAlert1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAlert2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAlert3);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAttack1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAttack2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundAttack3);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundBreathe1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundBreathe2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundBreathe3);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundDie1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundDie2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundFlameoff1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundFlameon1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundFlamerun1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundIdle1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundIdle2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundIdle3);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundIdle4);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundIdle5);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundPain1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundPain2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundPain3);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundStep1);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundStep2);
-        g_SoundSystem.PrecacheSound(strBabyGargSoundStomp1);
-
-    // Snark.
-        // Models/Sprites.
-        PrecacheModelIndexed(strSnarkModel);
-        PrecacheModelIndexed(strSnarkRatModel);
-        PrecacheModelIndexed(strSnarkSpriteTinySpit);
-
-    // Swarmer.
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strSnarkReleaseSound);
-
-/*  Had to disable Alien Grunt for now as the hornets it fires aren't owned by it, 
-    so you gain no XP from score transfer as it doesn't gain any score.
-    Known bug, hopefully fixed in the next Sven update.
-
-    // Alien Grunt.
-        // Models/Sprites.
-        PrecacheModelIndexed(strAlienGruntModel);
-        PrecacheModelIndexed(strAlienGruntModelGibs);
-        PrecacheModelIndexed(strAlienGruntMuzzleFlash);
-
-        // Sounds.
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundIdle1);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundIdle2);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundIdle3);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundIdle4);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundDie1);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundDie4);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundDie5);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundPain1);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundPain2);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundPain3);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundPain4);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundPain5);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAttack1);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAttack2);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAttack3);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAlert1);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAlert3);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAlert4);
-        g_SoundSystem.PrecacheSound(strAlienGruntSoundAlert5);
-*/
 
     /* -- Unused Mortar Strike Ability.
         // Sounds.
@@ -815,7 +516,7 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
             }
         }
 
-        float damageXenMultiplier = xenMinion.GetScaledDamage(minionType);
+        float damageXenMultiplier = xenMinion.GetScaledDamage(minionType) * xenMinion.GetScaledEvolution();
         info.flDamage *= damageXenMultiplier;
 
         // Process extra damage effects.
@@ -934,7 +635,8 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
                                 float damageMultiplier = shockRifle.GetScaledDamage();
                                 info.flDamage *= damageMultiplier; // Scaling damage multiplier for shocktroopers.
 
-                                //info.bitsDamageType |= DMG_BLAST; // Add blast damage type.
+                                if(!isFriendlyDamage)
+                                shockRifle.ProcessDamageAbilityCharge(pAttacker, info.flDamage); // Process ability charge on damage dealt.
 
                                 // Discharge chain lightning from the primary hit.
                                 shockRifle.ApplyLightningStrike(pAttacker, victim, info.flDamage);
