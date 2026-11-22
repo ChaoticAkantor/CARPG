@@ -1,6 +1,8 @@
-string strSnarkModel = "models/w_squeak.mdl";
-string strSnarkSpriteTinySpit = "sprites/tinyspit.spr"; // Should already be precached by from bullsquid in XenMinion, but still crashes on They Hunger maps!
+// Sounds and sprites.
 string strSnarkReleaseSound = "player/pl_organic4.wav";
+
+// Precache strings for monsters model swaps.
+string strSnarkModel = "models/sc_mazing/scarab.mdl";
 
 const float SNARK_HULL_MODIFIER = 0.5f; // Snark hull multiplier.
 const float SNARK_SPAWN_DISTANCE = 64.0f; // Distance from player's gun position that snarks spawn.
@@ -271,10 +273,11 @@ class SnarkNestData
 
         float snarkGrowthMult = GetScaledSnarkGrowth();
         float snarkHP = m_flBaseHealth * snarkGrowthMult;
-        float snarkSize = 1.0f + snarkGrowthMult;
+        float snarkSize = snarkGrowthMult; // Defaults to 1.0f inside float function.
         
         // Create the snark.
         dictionary keys;
+        keys["model"] = strSnarkModel; // Override snark model.
         keys["origin"] = spawnPos.ToString();
         keys["angles"] = pPlayer.pev.v_angle.ToString(); // Use player's view angle
         keys["targetname"] = "_snark_" + playerIndex;
