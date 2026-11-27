@@ -378,6 +378,7 @@ void PrecacheClass()
         // Sounds.
         g_SoundSystem.PrecacheSound(strDragonsBreathActivateSound);
         g_SoundSystem.PrecacheSound(strDragonsBreathImpactSound);
+        g_SoundSystem.PrecacheSound(strDragonsBreathFireSound);
 
     /* -- Unused Mortar Strike Ability.
         // Sounds.
