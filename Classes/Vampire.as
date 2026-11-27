@@ -1,3 +1,5 @@
+// New skill to consume corpses and gain health? (gibs the corpse).
+
 string strBloodlustStartSound = "garg/gar_pain1.wav";
 string strBloodlustEndSound = "player/breathe2.wav";
 string strBloodlustActiveSound = "player/heartbeat1.wav";
