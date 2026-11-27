@@ -64,7 +64,7 @@ namespace Menu
 
 			CTextMenu@ newMenu = CreateMenu();
 			newMenu.SetTitle("=== HUD Settings ===\nChoose a display to customise.\n");
-			newMenu.AddItem("Class/XP", any(HUD_SETTINGS_MAIN_RPG));
+			newMenu.AddItem("RPG HUD", any(HUD_SETTINGS_MAIN_RPG));
 			newMenu.AddItem("Class Resource", any(HUD_SETTINGS_MAIN_RESOURCE));
 			newMenu.AddItem("Back", any(OPTIONS_MINION_GLOW_BACK));
 			newMenu.Register();
