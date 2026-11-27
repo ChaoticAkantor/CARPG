@@ -231,7 +231,7 @@ class BarrierData
             Vector maxs = pos + Vector(16, 16, 64);
 
             // Heal Bubbles Effect.
-            NetworkMessage absorbmsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, pos); // Send to clients in the effect origin's PVS.
+            NetworkMessage absorbmsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, pos);
                 absorbmsg.WriteByte(TE_BUBBLES); // Spawn bubbles in a bounding box.
                 absorbmsg.WriteCoord(mins.x); // Bounding-box minimum X.
                 absorbmsg.WriteCoord(mins.y); // Bounding-box minimum Y.
@@ -471,23 +471,23 @@ class BarrierData
     private void EffectBarrierShatter(Vector origin)
     {
         // Add effect to shatter barrier.
-        NetworkMessage breakMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin); // Send to clients near the shatter origin.
+        NetworkMessage breakMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin);
             breakMsg.WriteByte(TE_BREAKMODEL); // Break model into flying pieces.
             breakMsg.WriteCoord(origin.x); // Break origin X.
             breakMsg.WriteCoord(origin.y); // Break origin Y.
             breakMsg.WriteCoord(origin.z); // Break origin Z.
-            breakMsg.WriteCoord(5); // Piece bounding-box size X.
-            breakMsg.WriteCoord(5); // Piece bounding-box size Y.
-            breakMsg.WriteCoord(5); // Piece bounding-box size Z.
+            breakMsg.WriteCoord(3); // Piece bounding-box size X.
+            breakMsg.WriteCoord(3); // Piece bounding-box size Y.
+            breakMsg.WriteCoord(3); // Piece bounding-box size Z.
             breakMsg.WriteCoord(0); // Base piece velocity X.
             breakMsg.WriteCoord(0); // Base piece velocity Y.
-            breakMsg.WriteCoord(5); // Base piece velocity Z.
-            breakMsg.WriteByte(25); // Random velocity added to pieces.
+            breakMsg.WriteCoord(0); // Base piece velocity Z.
+            breakMsg.WriteByte(30); // Random velocity added to pieces.
             breakMsg.WriteShort(GetModelIndex(strBarrierGibModel)); // Piece model index.
-            breakMsg.WriteByte(15); // Number of pieces.
-            breakMsg.WriteByte(10); // Piece lifetime in tenths of a second.
-            breakMsg.WriteByte(1); // Break sound/render flags.
-            breakMsg.End(); // Finish the shatter temp-entity message.
+            breakMsg.WriteByte(10); // Number of pieces.
+            breakMsg.WriteByte(5); // Piece lifetime in tenths of a second.
+            breakMsg.WriteByte(1); // Flags. 1 for class at 50% opacity.
+            breakMsg.End();
     }
 
     void EffectBarrierDamage(Vector origin, CBaseEntity@ entity)
@@ -524,24 +524,10 @@ class BarrierData
         if(target is null)
             return;
 
-        // Also add dynamic light effect to entity.
-        NetworkMessage glowreflectMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin); // Send to clients near the reflection origin.
-            glowreflectMsg.WriteByte(TE_DLIGHT); // Create a dynamic light.
-            glowreflectMsg.WriteCoord(origin.x); // Light origin X.
-            glowreflectMsg.WriteCoord(origin.y); // Light origin Y.
-            glowreflectMsg.WriteCoord(origin.z); // Light origin Z.
-            glowreflectMsg.WriteByte(16); // Light radius parameter, scaled by 10 in the engine.
-            glowreflectMsg.WriteByte(uint8(BARRIER_COLOR.x)); // Light red component.
-            glowreflectMsg.WriteByte(uint8(BARRIER_COLOR.y)); // Light green component.
-            glowreflectMsg.WriteByte(uint8(BARRIER_COLOR.z)); // Light blue component.
-            glowreflectMsg.WriteByte(2); // Light lifetime in tenths of a second.
-            glowreflectMsg.WriteByte(2); // Light radius decay rate.
-            glowreflectMsg.End(); // Finish the dynamic-light temp-entity message.
-
         Vector centerPos = target.pev.origin + (target.pev.mins + target.pev.maxs) * 0.5f;
 
         // Create sprite trail effect for snow/ice particles.
-        NetworkMessage snowmsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin); // Send to clients near the reflection origin.
+        NetworkMessage snowmsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin);
             snowmsg.WriteByte(TE_SPRITETRAIL); // Emit a trail of sprites.
             snowmsg.WriteCoord(centerPos.x); // Trail start X.
             snowmsg.WriteCoord(centerPos.y); // Trail start Y.
