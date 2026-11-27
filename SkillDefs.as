@@ -33,7 +33,7 @@ const float SKILL_MEDIC_OVERHEAL = 0.05f; // Percent of target's max HP to overh
 
 // Vampire.
 const float SKILL_VAMPIRE_LIFESTEAL = 0.06f; // Percent increase to ALL lifesteal per level.
-const float SKILL_VAMPIRE_DAMAGEABILITYCHARGE = 0.30f; // Percent increase to base damage-to-charge conversion per level.
+const float SKILL_VAMPIRE_DAMAGEABILITYCHARGE = 0.30f; // Percent increase to ability damage charge per level.
 const float SKILL_VAMPIRE_DAMAGEREDUCTION = 0.005f; // Damage reduction per level for each 10% missing HP.
 const float SKILL_VAMPIRE_OVERHEAL = 0.05f; // Percent of max HP to overheal from lifesteal per level.
 const float SKILL_VAMPIRE_APCONVERSION = 0.15f; // Percent of Max AP converted into Max HP.
@@ -60,7 +60,7 @@ const float SKILL_NECROMANCER_MIASMA = 0.20f; // Percent increase to base miasma
 // Frostguard.
 const float SKILL_FROSTGUARD_SHIELDHP = 0.20f; // Ice shield HP percent increase per level.
 const float SKILL_FROSTGUARD_DAMAGEREFLECT = 0.08f; // Damage reflect per level.
-const float SKILL_FROSTGUARD_ACTIVERECHARGE = 0.04f; // Active shield recharge per level.
+const float SKILL_FROSTGUARD_ACTIVERECHARGE = 0.03f; // Active shield recharge per level.
 const float SKILL_FROSTGUARD_HPABSORB = 0.06f; // HP absorb from damage reflected per level.
 const float SKILL_FROSTGUARD_TEAMLINK = 0.06f; // Shield charge damage reduction per level, per linked player (80% cap).
 
@@ -98,7 +98,7 @@ float g_flSkillDiminishingReturnsFactorMinionScaling = 0.9f; // Diminishing retu
 float g_flSkillDiminishingReturnsFactorHPAP = 0.9f; // Diminishing returns factor specifically for HP/AP skills.
 float g_flSkillDiminishingReturnsFactorConversion = 0.6f; // Diminishing returns factor specifically for conmversion skills.
 float g_flSkillDiminishingReturnsFactorCooldown = 0.6f; // Diminishing returns factor specifically for cooldown skills.
-float g_flSkillDiminishingReturnsMinimum = 0.20f; // Minimum percent return for diminishing returns to cap at, will not go lower than this.
+float g_flSkillDiminishingReturnsMinimum = 0.10f; // Minimum percent return for diminishing returns to cap at, will not go lower than this.
 
 bool g_bLimitMaxRank = false; // If true, rank is capped at g_iHardLimitMaxRank. Normally rank is effectively unlimited.
 int g_iHardLimitMaxRank = 10; // Max rank when g_bLimitMaxRank is enabled.
@@ -329,7 +329,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGE)] = SkillDefinition("Shockroach: Damage", "Increases shockrifle damage.", 5, SKILL_SHOCK_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shocktrooper: Damage Ability Charge", "Increases the amount of ability charge returned when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_LIGHTNING)] = SkillDefinition("Shockroach: Lightning Strike", "Increases lightning strike damage. Adds lightning strikes to Shockroach attack hits.", 5, SKILL_SHOCK_LIGHTNING * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Increases orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Reduces orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
 
     // Cloaker.
     @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKDAMAGE)] = SkillDefinition("Cloak: Damage Multiplier", "Increases cloak damage multiplier. Adds extra damage while cloaked. Dealing damage drains charge based on dealt damage.", 5, SKILL_CLOAKER_CLOAKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
