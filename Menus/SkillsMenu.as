@@ -117,8 +117,8 @@ namespace Menu
             string bonusStr = "";
             if(def.strength > 0.0f)
             {
-                // The sign is defined by the first character of the skill's description (e.g. "-{amount}s").
-                string sign = def.description.SubString(0, 1) == "-" ? "-" : "+";
+                // Cooldown skills reduce the cooldown, so show them as a negative.
+                string sign = def.description.ToLowercase().Find("cooldown") != String::INVALID_INDEX ? "-" : "+";
                 float total = def.GetEffectiveLevel(curLevel) * def.strength;
                 float next = (def.GetEffectiveLevel(curLevel + 1) - def.GetEffectiveLevel(curLevel)) * def.strength;
                 string nextStr = "" + sign + formatFloat(next, "f", 0, 3) + def.unit + " ";
