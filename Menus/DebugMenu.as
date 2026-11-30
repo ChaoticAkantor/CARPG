@@ -311,6 +311,13 @@ namespace Menu
                         if(snarkNest !is null) snarkNest.FillAbilityCharge();
                     }
                     break;
+                case PlayerClass::CLASS_ARTILLERY:
+                    if(g_PlayerMortarStrikes.exists(steamID))
+                    {
+                        MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);
+                        if(mortar !is null) mortar.FillAbilityCharge();
+                    }
+                    break;
             }
         }
     }

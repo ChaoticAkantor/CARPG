@@ -1,6 +1,5 @@
 /*
 Skills definition file.
-
 */
 
 // Standard/Basic skills, available to all classes.
@@ -89,6 +88,13 @@ const float SKILL_SWARMER_SNARKDAMAGE = 0.10f; // Snark damage per level.
 const float SKILL_SWARMER_SNARKCOUNT = 0.20f; // Percent of extra snarks per level.
 const float SKILL_SWARMER_SNARKCHARGES = 1.00f; // Snark charges per level (internally just an ability max increase).
 const float SKILL_SWARMER_SNARKGROWTH = 0.20f; // Increases snark damage & health per level but reduces swarm count by HALF the modifier value.
+
+// Artillery.
+const float SKILL_ARTILLERY_MORTARDAMAGE = 0.10f; // Mortar strike damage per level.
+const float SKILL_ARTILLERY_MORTARRADIUS = 0.20f; // Mortar strike damage radius per level.
+const float SKILL_ARTILLERY_MORTARCLUSTER = 0.20f; // Mortar strike increase % clusters per level.
+const float SKILL_ARTILLERY_MORTARCLUSTERDAMAGE = 0.10f; // Mortar strike increase % cluster damage per level.
+const float SKILL_ARTILLERY_MORTARCHARGES = 1.0f; // Mortar charges per level (internally just an ability max increase).
 
 // Rank system settings.
 bool g_bSkillDiminishingReturns = true; // Skill levels above a skill's base level give diminishing returns. If false, they scale linearly.
@@ -207,6 +213,13 @@ enum SkillID
     SKILL_SWARMER_SNARKCOUNT,
     SKILL_SWARMER_SNARKCHARGES,
     SKILL_SWARMER_SNARKGROWTH,
+
+    // Artillery.
+    SKILL_ARTILLERY_MORTARDAMAGE,
+    SKILL_ARTILLERY_MORTARRADIUS,
+    SKILL_ARTILLERY_MORTARCLUSTER,
+    SKILL_ARTILLERY_MORTARCLUSTERDAMAGE,
+    SKILL_ARTILLERY_MORTARCHARGES,
 
     // Total.
     SKILL_MAX_COUNT
@@ -349,6 +362,13 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCOUNT)] = SkillDefinition("Snarks: Swarm Size", "Increases swarm size.", 5, SKILL_SWARMER_SNARKCOUNT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCHARGES)] = SkillDefinition("Snarks: Max Ability Charges", "Increases the number of maximum ability charges.", 5, SKILL_SWARMER_SNARKCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKGROWTH)] = SkillDefinition("Snarks: Snark Growth", "Increases snark damage & health, but reduces swarm size per level.", 5, int(SKILL_SWARMER_SNARKGROWTH * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
+
+    // Artillery.
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARDAMAGE)] = SkillDefinition("Mortar: Damage", "Increases mortar damage.", 5, SKILL_ARTILLERY_MORTARDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARRADIUS)] = SkillDefinition("Mortar: Radius", "Increases mortar and cluster radius.", 5, SKILL_ARTILLERY_MORTARRADIUS * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTER)] = SkillDefinition("Mortar: Clusters", "Increases amount of clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTER * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE)] = SkillDefinition("Mortar: Cluster Damage", "Increases the damage of mortar clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTERDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCHARGES)] = SkillDefinition("Mortar: Charges", "Increases the number of maximum mortar ability charges.", 5, SKILL_ARTILLERY_MORTARCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 }
 
 // Returns the standard skill IDs (shared across all classes).
@@ -466,6 +486,14 @@ array<SkillID> GetClassSkillIDs(PlayerClass pClass)
             result.insertLast(SkillID::SKILL_SWARMER_SNARKCOUNT);
             result.insertLast(SkillID::SKILL_SWARMER_SNARKCHARGES);
             result.insertLast(SkillID::SKILL_SWARMER_SNARKGROWTH);
+            break;
+
+        case PlayerClass::CLASS_ARTILLERY:
+            result.insertLast(SkillID::SKILL_ARTILLERY_MORTARDAMAGE);
+            result.insertLast(SkillID::SKILL_ARTILLERY_MORTARRADIUS);
+            result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCLUSTER);
+            result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE);
+            result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCHARGES);
             break;
     }
     return result;

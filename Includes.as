@@ -20,6 +20,8 @@ This file handles all includes.
 #include "Classes/Shocktrooper" // Ability and skill code for the Shocktrooper class.
 #include "Classes/Firebug" // Ability and skill code for the Firebug class.
 #include "Classes/Swarmer" // Ability and skill code for the Swarmer class.
+#include "Classes/Artillery" // Ability and skill code for the Artillery class.
+
 
 // Skills and balancing.
 #include "SkillDefs" // Skill definitions, scaling values and descriptions.

@@ -387,6 +387,24 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                     }
                 }
                 break;
+
+            case PlayerClass::CLASS_ARTILLERY:
+                resourceName = "Mortar Strike";
+                if(g_PlayerMortarStrikes.exists(steamID))
+                {
+                    MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);
+                    if(mortar !is null)
+                    {
+                        current = mortar.GetAbilityCharge();
+                        maximum = mortar.GetAbilityMax();
+                        resourceInfo += "[Mortar DMG: " + formatFloat(mortar.GetScaledMortarDamage(), "f", 0, 2) + "] ";
+
+                        resourceInfo += "[Cluster DMG: " + formatFloat(mortar.GetScaledClusterDamage(), "f", 0, 2) + " x " + mortar.GetScaledClusterCount() + "]\n";
+
+                        resourceInfo += "[Mortar Radius: " + formatFloat(mortar.GetClusterRadius() / 16.0f, "f", 0, 2) + "ft] ";
+                    }
+                }
+                break;
         }
 
         if(maximum <= 0.0f) continue;

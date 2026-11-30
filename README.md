@@ -93,6 +93,9 @@
 # Classes
   - Classes have a unique ability that can be modified with Class Skills, duration, charge time and activation/deactivation costs vary.
 
+# Artillery
+  - Target the ground and activate the ability to call a delayed mortar strike.
+  - Skills increase mortar damage and radius and unlock scattered cluster explosions.
 
 # Medic
   - Heal that restores a percentage of Max HP for allies (Players & NPC's) in a very large radius.

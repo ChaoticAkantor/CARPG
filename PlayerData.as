@@ -143,7 +143,8 @@ dictionary g_ClassNames =
     {PlayerClass::CLASS_SHOCKTROOPER, "Shocktrooper"},
     {PlayerClass::CLASS_CLOAKER, "Cloaker"},
     {PlayerClass::CLASS_FIREBUG, "Firebug"},
-    {PlayerClass::CLASS_SWARMER, "Swarmer"}
+    {PlayerClass::CLASS_SWARMER, "Swarmer"},
+    {PlayerClass::CLASS_ARTILLERY, "Artillery"}
 };
 
 array<PlayerClass> g_ClassList = 
@@ -158,7 +159,8 @@ array<PlayerClass> g_ClassList =
     PlayerClass::CLASS_SHOCKTROOPER,
     PlayerClass::CLASS_CLOAKER,
     PlayerClass::CLASS_FIREBUG,
-    PlayerClass::CLASS_SWARMER
+    PlayerClass::CLASS_SWARMER,
+    PlayerClass::CLASS_ARTILLERY
 };
 
 enum PlayerClass 
@@ -174,7 +176,8 @@ enum PlayerClass
     CLASS_SHOCKTROOPER,
     CLASS_CLOAKER,
     CLASS_FIREBUG,
-    CLASS_SWARMER
+    CLASS_SWARMER,
+    CLASS_ARTILLERY
 }
 
 // --- Per-class stat definitions. ---
@@ -919,6 +922,10 @@ class PlayerData
                         g_PlayerSnarkNests.delete(m_szSteamID);
                     }
                     break;
+
+                case PlayerClass::CLASS_ARTILLERY:
+                    g_PlayerMortarStrikes.delete(m_szSteamID);
+                    break;
             }
         }
         
@@ -1066,6 +1073,15 @@ class PlayerData
                     SnarkNestData data;
                     data.Initialize(GetCurrentClassStats());
                     g_PlayerSnarkNests[steamID] = data;
+                }
+                break;
+
+            case PlayerClass::CLASS_ARTILLERY:
+                if(!g_PlayerMortarStrikes.exists(steamID))
+                {
+                    MortarStrikeData data;
+                    data.Initialize(GetCurrentClassStats());
+                    @g_PlayerMortarStrikes[steamID] = data;
                 }
                 break;
 

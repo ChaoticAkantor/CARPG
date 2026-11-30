@@ -226,6 +226,14 @@ string GetClassDescription(PlayerClass pClass)
                 "Type skills to spend skillpoints.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
 
+        case PlayerClass::CLASS_ARTILLERY:
+            return
+                "{Mortar Strike}.\n\n"
+                "Target the ground and activate the ability to call a delayed mortar strike.\n"
+                "Skills increase its damage and radius, and unlock scattered cluster explosions.\n"
+                "Type skills to spend skillpoints.\n"
+                "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
+
         default:
             return
                 "No class is selected.\n\n"

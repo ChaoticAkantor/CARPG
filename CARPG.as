@@ -165,6 +165,7 @@ void ResetData()
     g_DragonsBreathBurns.resize(0);
     g_ShockRifleData.deleteAll();
     g_PlayerSnarkNests.deleteAll();
+    g_PlayerMortarStrikes.deleteAll();
 }
 
 void RegisterHooks()
@@ -242,6 +243,9 @@ void SetupTimers()
 
         // Swarmer.
         g_Scheduler.SetInterval("UpdateSwarmers", 0.1f, g_Scheduler.REPEAT_INFINITE_TIMES); // Timer for updating Swarmers.
+
+        // Artillery.
+        g_Scheduler.SetInterval("UpdateMortarStrikes", flSchedulerInterval, g_Scheduler.REPEAT_INFINITE_TIMES);
 }
 
 void PrecacheMonster()
@@ -380,20 +384,15 @@ void PrecacheClass()
         g_SoundSystem.PrecacheSound(strDragonsBreathImpactSound);
         g_SoundSystem.PrecacheSound(strDragonsBreathFireSound);
 
-    /* -- Unused Mortar Strike Ability.
-        // Sounds.
-    //g_SoundSystem.PrecacheSound(strMortarStrikeLaunchSound);
-    //g_SoundSystem.PrecacheSound(strMortarStrikeAirSound);
-    //g_SoundSystem.PrecacheSound(strMortarStrikeSetSound);
-    //g_SoundSystem.PrecacheSound(strMortarStrikeChargeSound);
-    //g_SoundSystem.PrecacheSound(strMortarStrikeImpactSound);
-
+    //Artillery Class Precache.
         // Models/Sprites.
-    //PrecacheModelIndexed(strMortarStrikeTargetSprite);
-    //PrecacheModelIndexed(strMortarStrikeImpactSprite);
-    //PrecacheModelIndexed(strMortarStrikeSmokeSprite);
-    //PrecacheModelIndexed(strMortarStrikeGlowSprite);
-    */
+        PrecacheModelIndexed(strMortarStrikeTargetSprite);
+
+        // Sounds.
+        g_SoundSystem.PrecacheSound(strMortarStrikeTargetSound);
+        g_SoundSystem.PrecacheSound(strMortarStrikeLaunchSound);
+        g_SoundSystem.PrecacheSound(strMortarStrikeAirSound);
+        g_SoundSystem.PrecacheSound(strMortarStrikeFailSound);
 }
 
 //HookReturnCode MapChange(const string& in nextMap) // Called on map change.
@@ -947,6 +946,8 @@ HookReturnCode ClientDisconnect(CBasePlayer@ pPlayer)
         }
         g_NecromancerMinions.delete(steamID); // Delete the dictionary entry.
     }
+
+    g_PlayerMortarStrikes.delete(steamID);
     
     // Then save player data.
     if(g_PlayerRPGData.exists(steamID))
@@ -1188,6 +1189,20 @@ HookReturnCode ClientSay(SayParameters@ pParams)
                         SnarkNestData@ snarkNest = cast<SnarkNestData@>(g_PlayerSnarkNests[steamID]);
                         if(snarkNest !is null)
                             snarkNest.SummonSnarks(pPlayer);
+                    }
+
+                    // Artillery ability handling.
+                    else if(data.GetCurrentClass() == PlayerClass::CLASS_ARTILLERY)
+                    {
+                        if(!g_PlayerMortarStrikes.exists(steamID))
+                        {
+                            MortarStrikeData mortar;
+                            mortar.Initialize(data.GetCurrentClassStats());
+                            @g_PlayerMortarStrikes[steamID] = mortar;
+                        }
+                        MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);
+                        if(mortar !is null)
+                            mortar.LaunchMortar(pPlayer);
                     }
                     
                     pParams.ShouldHide = true;
@@ -1431,6 +1446,13 @@ void ResetPlayer(CBasePlayer@ pPlayer) // Reset Abilities, HP/AP and Energy.
         {
             snarkNestData.Reset();
         }
+    }
+
+    if(g_PlayerMortarStrikes.exists(steamID))
+    {
+        MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);
+        if(mortar !is null)
+            mortar.CancelStrike();
     }
 }
 

@@ -11,7 +11,7 @@ dictionary g_PlayerSnarkNests;
 
 class SnarkNestData
 {   
-    // Snark Swarm ability parameters.
+    // Snark Swarm ability.
     private float m_flAbilityCost = 1.0f; // Base cost per use (charges).
     private float m_flAbilityMax = 1.0f; // Max charges.
     private float m_flAbilityRechargeTime = 20.0f; // Seconds to fully recharge from empty.
@@ -23,8 +23,6 @@ class SnarkNestData
     private float m_flLastToggleTime = 0.0f;
     private float m_flToggleCooldown = 3.0f; // Cooldown between spawns.
     private float m_flLaunchForce = 800.0f; // Velocity that snarks are thrown outward.
-
-    // As far as I know, snark lifespan is hardcoded, would be nice to be able to change it.
 
     private ClassStats@ m_pStats = null;
     bool HasStats() { return m_pStats !is null; }
