@@ -277,11 +277,18 @@ class MortarStrikeData
         // Only clusters scatter, the main mortar always hits the target.
         float angle = Math.RandomFloat(0, Math.PI * 2);
         float dist = Math.RandomFloat(0.0f, m_flMortarStrikeClusterDisperseRadius);
-        Vector explosionPos = vecTarget + Vector(cos(angle) * dist, sin(angle) * dist, 0);
+
+        // Trace outward from just above the target so walls stop the scatter instead of letting it go out of bounds.
+        Vector vecStart = vecTarget + Vector(0, 0, 32);
+        Vector vecScatter = vecStart + Vector(cos(angle) * dist, sin(angle) * dist, 0);
+        TraceResult tr;
+        g_Utility.TraceLine(vecStart, vecScatter, ignore_monsters, null, tr);
+        if(tr.flFraction < 1.0)
+            vecScatter = tr.vecEndPos + tr.vecPlaneNormal * 16.0f; // Push off the wall so the explosion isn't inside it.
 
         // Trace down to place the explosion on the ground, otherwise it detonates at target height.
-        TraceResult tr;
-        g_Utility.TraceLine(explosionPos + Vector(0, 0, 32), explosionPos + Vector(0, 0, -32), ignore_monsters, null, tr);
+        Vector explosionPos = Vector(vecScatter.x, vecScatter.y, vecTarget.z);
+        g_Utility.TraceLine(vecScatter, vecScatter + Vector(0, 0, -64), ignore_monsters, null, tr);
         if(tr.flFraction < 1.0)
             explosionPos = tr.vecEndPos;
 
