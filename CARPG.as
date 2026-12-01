@@ -1448,6 +1448,7 @@ void ResetPlayer(CBasePlayer@ pPlayer) // Reset Abilities, HP/AP and Energy.
         }
     }
 
+    // Reset Artillery Mortar Strikes.
     if(g_PlayerMortarStrikes.exists(steamID))
     {
         MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);

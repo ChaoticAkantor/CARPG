@@ -48,7 +48,11 @@ class MortarStrikeData
     float GetAbilityCost() { return m_flAbilityCost; }
     void FillAbilityCharge() { m_flAbilityCharge = GetAbilityMax(); }
 
-    void CancelStrike() { m_Strikes.resize(0); }
+    void CancelStrike()
+    {
+        m_Strikes.resize(0);
+        m_flLastUseTime = 0.0f; // g_Engine.time restarts on a new map, a stale timestamp would keep the cooldown stuck.
+    }
     
     void SetStats(ClassStats@ stats) 
     { 

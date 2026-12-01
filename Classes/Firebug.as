@@ -136,7 +136,13 @@ class DragonsBreathData
     float GetRounds() { return m_flRoundsInPool; }
     float GetAbilityCost() { return m_flAbilityCostPerActivation; }
     float GetPerShotCost() { return GetDragonsBreathAmmoCostMultiplier(m_strCurrentAmmoName); }
-    void ResetRounds() { m_flRoundsInPool = 0; }
+    void ResetRounds()
+    {
+        m_flRoundsInPool = 0;
+        m_flLastToggleTime = 0.0f; // g_Engine.time restarts on a new map, stale timestamps would block the toggle.
+        m_flLastProjectileTime = 0.0f;
+        m_hLastProjectile = EHandle();
+    }
     void Initialize(ClassStats@ stats) { @m_pStats = stats; }
     float GetAbilityCharge() { return m_flAbilityCharge; }
     float GetAbilityMax() { return m_flAbilityMax; }
