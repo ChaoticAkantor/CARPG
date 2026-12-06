@@ -46,7 +46,7 @@ const float SKILL_ENGINEER_ROCKETS = 0.05f; // Rocket % cooldown reduction per l
 const float SKILL_ENGINEER_SENTRYDURATION = 0.20f; // Sentry duration increase per level.
 
 // Robomancer.
-const float SKILL_ROBOMANCER_DAMAGEREDUCTION = 0.03f; // Damage reduction per active robot, per level for robots and self.
+const float SKILL_ROBOMANCER_DAMAGEREDUCTION = 0.03f; // Owner damage reduction per alive minion, per level.
 const float SKILL_ROBOMANCER_FABRICATIONSTRENGTH = 0.15f; // Strength of Fabrication items per level.
 
 // Xenomancer.
@@ -109,8 +109,6 @@ float g_flSkillDiminishingReturnsMinimum = 0.10f; // Minimum percent return for 
 
 bool g_bLimitMaxRank = false; // If true, rank is capped at g_iHardLimitMaxRank. Normally rank is effectively unlimited.
 int g_iHardLimitMaxRank = 10; // Max rank when g_bLimitMaxRank is enabled.
-
-const int SKILL_UNLIMITED_MAX_LEVEL = 9999; // Skills have no practical level cap; base max level only decides where diminishing returns start.
 
 
 // formatFloat is for display strings only, strength (4th ctor arg) must stay a raw float for math.
@@ -322,7 +320,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYDURATION)] = SkillDefinition("Sentry: Duration", "Increases sentry duration.", 5, SKILL_ENGINEER_SENTRYDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Robomancer.
-    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION)] = SkillDefinition("Robo: Damage Reduction", "Increases damage reduction per active robot for self and minion. Adds stacking damage reduction for you and your minions, per minion you have active.", 5, SKILL_ROBOMANCER_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION)] = SkillDefinition("Robo: Damage Reduction", "Increases your damage reduction per living robot, up to 90%. Does not protect your minions.", 5, SKILL_ROBOMANCER_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_FABRICATIONSTRENGTH)] = SkillDefinition("Robo: Fabrication Strength", "Increases restore power for Fabricated items.", 5, SKILL_ROBOMANCER_FABRICATIONSTRENGTH * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 
     // Xenomancer.
