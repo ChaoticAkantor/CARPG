@@ -478,7 +478,7 @@ class NecroMinionData
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strNecroMiasmaSprite));
-            msg.WriteByte(2);   // Count.
+            msg.WriteByte(1);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
             msg.WriteByte(5);   // Scale in 0.1's.
             msg.WriteByte(20);  // Velocity along vector in 10's.
@@ -1043,7 +1043,7 @@ class NecroMinionData
             healeffect.WriteCoord(maxs.z);
             healeffect.WriteCoord(80.0f);
             healeffect.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            healeffect.WriteByte(2); // Count.
+            healeffect.WriteByte(1); // Count.
             healeffect.WriteCoord(6.0f); // Speed.
             healeffect.End();
         }

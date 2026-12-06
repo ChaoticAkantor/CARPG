@@ -951,7 +951,7 @@ class MinionData
             healeffect.WriteCoord(maxs.z);
             healeffect.WriteCoord(80.0f);
             healeffect.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            healeffect.WriteByte(2); // Count.
+            healeffect.WriteByte(1); // Count.
             healeffect.WriteCoord(6.0f); // Speed.
             healeffect.End();
         }

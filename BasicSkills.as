@@ -109,7 +109,7 @@ void ApplyLifestealEffectBasic(CBasePlayer@ pPlayer)
         bubbleMsgHP.WriteCoord(maxs.z);
         bubbleMsgHP.WriteCoord(80.0f); // Height of bubbles effect.
         bubbleMsgHP.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-        bubbleMsgHP.WriteByte(2); // Count.
+        bubbleMsgHP.WriteByte(1); // Count.
         bubbleMsgHP.WriteCoord(6.0f);
     bubbleMsgHP.End();
 }

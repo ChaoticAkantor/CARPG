@@ -443,7 +443,7 @@ class HealingAura
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strHealAuraPoisonEffectSprite));
-            msg.WriteByte(2);   // Count.
+            msg.WriteByte(1);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
             msg.WriteByte(5);   // Scale in 0.1's.
             msg.WriteByte(20);  // Velocity along vector in 10's.
@@ -546,7 +546,7 @@ class HealingAura
             aura2msg.WriteCoord(maxs.z);
             aura2msg.WriteCoord(80.0f); // Height of the bubble effect.
             aura2msg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            aura2msg.WriteByte(10); // Count.
+            aura2msg.WriteByte(1); // Count.
             aura2msg.WriteCoord(6.0f); // Speed.
             aura2msg.End();
     }
