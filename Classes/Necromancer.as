@@ -581,9 +581,11 @@ class NecroMinionData
         keys["displayname"] = string(pPlayer.pev.netname) + "'s " + NECRO_NAMES[minionType];
         keys["health"] = string(scaledHealth);
         keys["scale"] = "1";
-        keys["friendly"] = "1";
         keys["spawnflags"] = "8388608"; // Was 16384
         keys["is_player_ally"] = "1";
+        keys["is_not_revivable"] = "1"; // Disable revival.
+        keys["freeroam"] = "2"; // Always enable node roaming.
+
         keys["body"] = string(Math.RandomLong(1, 11)); // Random bodygroup for zombies.
         //keys["skin"] = string(randomBody); // Random skin for zombies.
 
@@ -687,6 +689,8 @@ class NecroMinionData
         keys["spawnflags"] = "32";
         keys["body"] = string(Math.RandomLong(0, 1)); // Random rat body.
         keys["is_player_ally"] = "1";
+        keys["is_not_revivable"] = "1"; // Disable revival.
+        keys["freeroam"] = "2"; // Always enable node roaming.
         
         CBaseEntity@ pRat = g_EntityFuncs.CreateEntity("monster_snark", keys, true);
         if(pRat !is null)
