@@ -24,8 +24,8 @@ const array<float> XEN_HP_BASE =
     300.0f,  // Houndeye.
     300.0f,  // Pit Drone.
     400.0f,  // Bullsquid.
-    500.0f,  // Shocktrooper.
-    600.0f   // Baby Gargantua.
+    400.0f,  // Shocktrooper.
+    500.0f   // Baby Gargantua.
 };
 
 const array<float> XEN_HP_MODIFIERS = 
