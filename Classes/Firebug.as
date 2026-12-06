@@ -13,7 +13,7 @@ class DragonsBreathBurn
 array<DragonsBreathBurn@> g_DragonsBreathBurns;
 string strDragonsBreathActivateSound = "weapons/reload3.wav";
 string strDragonsBreathImpactSound = "weapons/explode3.wav"; // Explosion sound.
-string strDragonsBreathFireSound = "sound/bullchicken/bc_acid2.wav"; // Fire DoT sound.
+string strDragonsBreathFireSound = "bullchicken/bc_acid2.wav"; // Fire DoT sound.
 string strDragonsBreathFireSprite = "sprites/fire.spr"; // Fire effect.
 
 // Damage multipliers per ammo type for Dragons Breath.
