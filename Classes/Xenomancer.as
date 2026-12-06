@@ -22,9 +22,9 @@ enum XenType
 const array<float> XEN_HP_BASE = 
 {
     250.0f,  // Houndeye.
-    250.0f,  // Pit Drone.
-    300.0f,  // Bullsquid.
-    300.0f,  // Shocktrooper.
+    300.0f,  // Pit Drone.
+    400.0f,  // Bullsquid.
+    500.0f,  // Shocktrooper.
     600.0f   // Baby Gargantua.
 };
 
@@ -754,8 +754,8 @@ class XenMinionData
             healeffect.WriteCoord(maxs.z);
             healeffect.WriteCoord(80.0f);
             healeffect.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            healeffect.WriteByte(2);
-            healeffect.WriteCoord(6.0f);
+            healeffect.WriteByte(2); // Count.
+            healeffect.WriteCoord(6.0f); // Speed.
             healeffect.End();
         }
     }

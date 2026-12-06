@@ -18,8 +18,8 @@ enum MinionType // Minion gun type. Not all are supported.
 
 const array<float> ROBO_HP_MODIFIERS =
 {
-    0.30,  // Shotgun.
-    0.60,  // MP5.
+    0.50,  // Shotgun.
+    0.75,  // MP5.
     1.00   // M16.
 };
 
@@ -105,7 +105,7 @@ class MinionData
     // Monster variables.
     private float m_flMinionPointMax = 100.0f; // Max pool for minions. Can be increased with skill.
     private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
-    private float m_flBaseHealth = 250.0; // Base health of Robogrunts.
+    private float m_flBaseHealth = 300.0; // Base health of Robogrunts.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
     private float m_flAnimationSpeed = 1.30; // Animation speed modifier, for ALL types.
 
@@ -951,8 +951,8 @@ class MinionData
             healeffect.WriteCoord(maxs.z);
             healeffect.WriteCoord(80.0f);
             healeffect.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            healeffect.WriteByte(2);
-            healeffect.WriteCoord(6.0f);
+            healeffect.WriteByte(2); // Count.
+            healeffect.WriteCoord(6.0f); // Speed.
             healeffect.End();
         }
     }

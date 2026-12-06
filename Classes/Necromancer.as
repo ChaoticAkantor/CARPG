@@ -47,10 +47,10 @@ const array<int> ZOMBIE_BODYGROUPS =
 
 const array<float> NECRO_HP_BASE = 
 {
-    150.0f,   // Headcrab (Hand).
-    250.0f,  // Zombie (soldier type).
-    250.0f,  // Skeleton.
-    300.0f  // Abomination (Gonome).
+    250.0f,   // Headcrab (Hand).
+    300.0f,  // Zombie (soldier type).
+    500.0f,  // Skeleton.
+    600.0f  // Abomination (Gonome).
 };
 
 const array<float> NECRO_HP_MODIFIERS = 
@@ -80,9 +80,9 @@ const array<float> NECRO_ANIMATION_SPEEDS =
 const array<int> NECRO_COSTS = // Pool cost per summon of each type.
 {
     25, // Headcrab (Hand).
-    30, // Zombie.
-    50, // Skeleton (Vortigaunt).
-    75  // Abomination (Gonome).
+    50, // Zombie.
+    75, // Skeleton (Vortigaunt).
+    100  // Abomination (Gonome).
 };
 
 // Per-type collision bounds relative to each minion's origin; adjust these for testing.
@@ -478,10 +478,10 @@ class NecroMinionData
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strNecroMiasmaSprite));
-            msg.WriteByte(3);   // Count.
+            msg.WriteByte(2);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
-            msg.WriteByte(2);   // Scale in 0.1's.
-            msg.WriteByte(15);  // Velocity along vector in 10's.
+            msg.WriteByte(5);   // Scale in 0.1's.
+            msg.WriteByte(20);  // Velocity along vector in 10's.
             msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
     }
@@ -669,7 +669,7 @@ class NecroMinionData
             msg.WriteByte(1);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
             msg.WriteByte(5);   // Scale in 0.1's.
-            msg.WriteByte(25);  // Velocity along vector in 10's.
+            msg.WriteByte(20);  // Velocity along vector in 10's.
             msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
 
@@ -1043,8 +1043,8 @@ class NecroMinionData
             healeffect.WriteCoord(maxs.z);
             healeffect.WriteCoord(80.0f);
             healeffect.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            healeffect.WriteByte(2);
-            healeffect.WriteCoord(6.0f);
+            healeffect.WriteByte(2); // Count.
+            healeffect.WriteCoord(6.0f); // Speed.
             healeffect.End();
         }
     }
