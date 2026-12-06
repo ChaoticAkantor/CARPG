@@ -255,12 +255,15 @@ void PrecacheMonster()
 
     // Robomancer Minions.
     g_Game.PrecacheMonster("monster_robogrunt", true);
+    g_Game.PrecacheMonster("monster_human_assassin", true);
+    g_Game.PrecacheMonster("monster_male_assassin", true);
 
     // Necromancer Minions.
     g_Game.PrecacheMonster("monster_headcrab", true); // Does not use original model!
     g_Game.PrecacheMonster("monster_zombie", true); // Does not use original model!
     g_Game.PrecacheMonster("monster_alien_slave", true); // Does not use original model!
     g_Game.PrecacheMonster("monster_gonome", true); // Does not use original model!
+    g_Game.PrecacheMonster("monster_rat", true); // Just incase.
     
     // Xenomancer Minions.
     g_Game.PrecacheMonster("monster_houndeye", true);
@@ -274,11 +277,12 @@ void PrecacheMonster()
     g_Game.PrecacheMonster("monster_snark", true); // Does not use original model!
 
     // Misc.
-    g_Game.PrecacheMonster("monster_rat", true); // Just incase.
     g_Game.PrecacheOther("rpg_rocket"); // Precache RPG's for Sentry.
 
     // Precache models that are swapped and don't use originals.
     PrecacheModelIndexed(strRobogruntModelF);
+    PrecacheModelIndexed(strHumanAssassinModelF);
+    PrecacheModelIndexed(strMaleAssassinModelF);
     PrecacheModelIndexed(strHeadcrabSpiderModel);
     PrecacheModelIndexed(strHeadcrabHandModel);
     PrecacheModelIndexed(strZombieModel);
