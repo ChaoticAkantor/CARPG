@@ -144,11 +144,11 @@ void ApplyArmorstealEffectBasic(CBasePlayer@ pPlayer)
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strHealAuraAPEffectSprite));
-            msg.WriteByte(2);  // Count.
+            msg.WriteByte(1);  // Count.
             msg.WriteByte(1);  // Life in 0.1's.
-            msg.WriteByte(2);  // Scale in 0.1's.
-            msg.WriteByte(15); // Velocity along vector in 10's.
-            msg.WriteByte(5);  // Random velocity in 10's.
+            msg.WriteByte(5);  // Scale in 0.1's.
+            msg.WriteByte(20); // Velocity along vector in 10's.
+            msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
 }
 

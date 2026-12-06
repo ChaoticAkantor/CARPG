@@ -374,7 +374,7 @@ class BloodlustData
             bubbleMsg.WriteCoord(maxs.z);
             bubbleMsg.WriteCoord(80.0f);
             bubbleMsg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            bubbleMsg.WriteByte(2); // Count.
+            bubbleMsg.WriteByte(3); // Count.
             bubbleMsg.WriteCoord(6.0f); // Lifetime.
         bubbleMsg.End();
     }

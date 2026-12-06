@@ -20,7 +20,8 @@ array<string> g_SkipClassNames =
     "monster_otis_dead",
     "monster_scientist_dead",
     "func_breakable",
-    "func_pushable"
+    "func_pushable",
+    "func_detail"
 };
 
 class RegenData // Regen tracking.
@@ -441,11 +442,11 @@ class HealingAura
             msg.WriteCoord(endPoint.x);
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
-            msg.WriteShort(GetModelIndex("sprites/tinyspit.spr"));
-            msg.WriteByte(3);   // Count.
+            msg.WriteShort(GetModelIndex(strHealAuraPoisonEffectSprite));
+            msg.WriteByte(2);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
-            msg.WriteByte(3);   // Scale in 0.1's.
-            msg.WriteByte(15);  // Velocity along vector in 10's.
+            msg.WriteByte(5);   // Scale in 0.1's.
+            msg.WriteByte(20);  // Velocity along vector in 10's.
             msg.WriteByte(10);  // Random velocity in 10's.
             msg.End();
     }
@@ -492,7 +493,7 @@ class HealingAura
             aura2msg.WriteCoord(maxs.z);
             aura2msg.WriteCoord(80.0f); // Height of the bubble effect.
             aura2msg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            aura2msg.WriteByte(16); // Count.
+            aura2msg.WriteByte(3); // Count.
             aura2msg.WriteCoord(6.0f); // Speed.
             aura2msg.End();
     }
@@ -545,7 +546,7 @@ class HealingAura
             aura2msg.WriteCoord(maxs.z);
             aura2msg.WriteCoord(80.0f); // Height of the bubble effect.
             aura2msg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            aura2msg.WriteByte(18); // Count.
+            aura2msg.WriteByte(10); // Count.
             aura2msg.WriteCoord(6.0f); // Speed.
             aura2msg.End();
     }
@@ -751,11 +752,11 @@ class HealingAura
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
-            msg.WriteByte(3);  // Count.
+            msg.WriteByte(1);  // Count.
             msg.WriteByte(1);  // Life in 0.1's.
-            msg.WriteByte(10);  // Scale in 0.1's.
-            msg.WriteByte(15); // Velocity along vector in 10's.
-            msg.WriteByte(5);  // Random velocity in 10's.
+            msg.WriteByte(5);  // Scale in 0.1's.
+            msg.WriteByte(20); // Velocity along vector in 10's.
+            msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
     }
 
@@ -780,11 +781,11 @@ class HealingAura
             msg.WriteCoord(endPoint.y);
             msg.WriteCoord(endPoint.z);
             msg.WriteShort(GetModelIndex(strHealAuraAPEffectSprite));
-            msg.WriteByte(3);  // Count.
+            msg.WriteByte(1);  // Count.
             msg.WriteByte(1);  // Life in 0.1's.
-            msg.WriteByte(10);  // Scale in 0.1's.
-            msg.WriteByte(15); // Velocity along vector in 10's.
-            msg.WriteByte(5);  // Random velocity in 10's.
+            msg.WriteByte(5);  // Scale in 0.1's.
+            msg.WriteByte(20); // Velocity along vector in 10's.
+            msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
     }
 
@@ -811,9 +812,9 @@ class HealingAura
             msg.WriteShort(GetModelIndex(strHealAuraEffectSprite));
             msg.WriteByte(3);  // Count.
             msg.WriteByte(1);  // Life in 0.1's.
-            msg.WriteByte(20);  // Scale in 0.1's.
-            msg.WriteByte(15); // Velocity along vector in 10's.
-            msg.WriteByte(5);  // Random velocity in 10's.
+            msg.WriteByte(5);  // Scale in 0.1's.
+            msg.WriteByte(20); // Velocity along vector in 10's.
+            msg.WriteByte(10);  // Random velocity in 10's.
         msg.End();
     }
 

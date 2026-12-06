@@ -265,7 +265,7 @@ class SnarkNestData
             msg.WriteByte(1);   // Count.
             msg.WriteByte(1);   // Life in 0.1's.
             msg.WriteByte(5);   // Scale in 0.1's.
-            msg.WriteByte(25);  // Velocity along vector in 10's.
+            msg.WriteByte(20);  // Velocity along vector in 10's.
             msg.WriteByte(10);  // Random velocity in 10's - already adds randomness to particles.
         msg.End();
 
