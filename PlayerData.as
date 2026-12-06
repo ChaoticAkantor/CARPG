@@ -263,7 +263,7 @@ class ClassStats
         int idx = int(id);
         if(idx < 0 || idx >= int(g_SkillDefs.length()) || g_SkillDefs[idx] is null)
             return 0;
-        return SKILL_UNLIMITED_MAX_LEVEL;
+        return g_iMaxRebirthRank;
     }
 
     int GetSpentSkillPoints()
@@ -381,7 +381,7 @@ class ClassStats
         bool invalidLevel = false;
         for(int i = 0; i < int(SkillID::SKILL_MAX_COUNT); i++)
         {
-            if(m_SkillLevels[i] < 0 || m_SkillLevels[i] > SKILL_UNLIMITED_MAX_LEVEL)
+            if(m_SkillLevels[i] < 0 || m_SkillLevels[i] > g_iMaxRebirthRank)
             {
                 invalidLevel = true;
                 break;
