@@ -141,16 +141,17 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         array<MinionInfo>@ minions = minionData.GetMinions();
                         if(minions !is null && minions.length() > 0)
                         {
-                            array<CBaseEntity@> validMinions;
                             for(uint minionIndex = 0; minionIndex < minions.length(); minionIndex++)
                             {
                                 CBaseEntity@ pMinion = minions[minionIndex].hMinion.GetEntity();
-                                if(pMinion !is null && pMinion.pev.health > 0)
-                                    validMinions.insertLast(pMinion);
-                            }
-                            for(uint j = 0; j < validMinions.length(); j++)
-                            {
-                                resourceInfo += "[Robogrunt: " + int(validMinions[j].pev.health) + " HP]\n";
+                                if(pMinion is null || pMinion.pev.health <= 0)
+                                    continue;
+
+                                string minionName = "Robogrunt";
+                                int minionType = minions[minionIndex].type;
+                                if(minionType >= 0 && uint(minionType) < ROBO_NAMES.length())
+                                    minionName = ROBO_NAMES[minionType];
+                                resourceInfo += "[" + minionName + ": " + int(pMinion.pev.health) + " HP]\n";
                             }
                         }
                     }
@@ -169,23 +170,16 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         array<XenMinionInfo>@ minions = minionData.GetMinions();
                         if(minions !is null && minions.length() > 0)
                         {
-                            array<CBaseEntity@> validMinions;
                             for(uint minionIndex = 0; minionIndex < minions.length(); minionIndex++)
                             {
                                 CBaseEntity@ pMinion = minions[minionIndex].hMinion.GetEntity();
-                                if(pMinion !is null && pMinion.pev.health > 0)
-                                    validMinions.insertLast(pMinion);
-                            }
-                            for(uint j = 0; j < validMinions.length(); j++)
-                            {
-                                CBaseEntity@ pMinion = validMinions[j];
+                                if(pMinion is null || pMinion.pev.health <= 0)
+                                    continue;
+
                                 string creatureName = "Creature";
-                                string classname = pMinion.pev.classname;
-                                if(classname == "monster_houndeye")         creatureName = "Houndeye";
-                                else if(classname == "monster_pitdrone")    creatureName = "Pit Drone";
-                                else if(classname == "monster_bullchicken") creatureName = "Bullsquid";
-                                else if(classname == "monster_shocktrooper") creatureName = "Shocktrooper";
-                                else if(classname == "monster_babygarg")    creatureName = "Baby Garg";
+                                int minionType = minions[minionIndex].type;
+                                if(minionType >= 0 && uint(minionType) < XEN_NAMES.length())
+                                    creatureName = XEN_NAMES[minionType];
                                 resourceInfo += "[" + creatureName + ": " + int(pMinion.pev.health) + " HP]\n";
                             }
                         }
