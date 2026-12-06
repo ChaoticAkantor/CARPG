@@ -15,7 +15,7 @@ enum MinionType // Minion type.
 {
     MINION_FEMALEASSASSIN = 0, // Female Assasin.
     MINION_MALEASSASSIN = 1, // Male assassin.
-    MINION_ROBOGRUNT = 3 // Robogrunt.
+    MINION_ROBOGRUNT = 2 // Robogrunt.
 }
 
 const array<float> ROBO_HP_BASE = 
@@ -129,6 +129,9 @@ class MinionData
     private float m_flMinionPointMax = 100.0f; // Max pool for minions. Can be increased with skill.
     private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
+
+    // Damage reduction skill.
+    private float m_flDamageReductionCap = 0.90f; // Percent to cap damage reduction at.
 
     // Support Abilities.
     private float m_flSupportThrowSpeed = 150.0f; // Forward speed support items are thrown at.
@@ -309,16 +312,24 @@ class MinionData
     }
 
     // Damage reduction, as a modifier.
-    float GetDamageReduction(CBasePlayer@ pPlayer)
+    float GetDamageReduction()
     {
         if(m_pStats is null)
             return 0.0f;
 
+        int aliveMinions = 0;
+        for(uint i = 0; i < m_hMinions.length(); i++)
+        {
+            CBaseEntity@ pMinion = m_hMinions[i].hMinion.GetEntity();
+            if(pMinion !is null && pMinion.IsAlive() && pMinion.pev.health > 0 && pMinion.pev.deadflag == DEAD_NO)
+                aliveMinions++;
+        }
+
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION);
         float skillPower = SKILL_ROBOMANCER_DAMAGEREDUCTION;
-        float damageReduction = skillPower * skillLevel * GetMinionCount(); // Stacks per active robot, none without robots.
+        float damageReduction = skillPower * skillLevel * aliveMinions;
 
-        return Math.clamp(0.0f, 0.9f, damageReduction); // Cap damage reduction at 90%.
+        return Math.clamp(0.0f, m_flDamageReductionCap, damageReduction); // Cap damage reduction.
     }
 
     float GetFabricationStrength() // Get fabrication strength based on skill level.
