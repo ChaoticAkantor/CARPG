@@ -21,7 +21,7 @@ enum XenType
 
 const array<float> XEN_HP_BASE = 
 {
-    250.0f,  // Houndeye.
+    300.0f,  // Houndeye.
     300.0f,  // Pit Drone.
     400.0f,  // Bullsquid.
     500.0f,  // Shocktrooper.
@@ -409,10 +409,10 @@ class XenMinionData
         keys["displayname"] = string(pPlayer.pev.netname) + "'s " + XEN_NAMES[minionType];
         keys["health"] = string(scaledHealth);
         keys["scale"] = "1";
-        keys["friendly"] = "1";
         keys["spawnflags"] = "8388608";
         keys["is_player_ally"] = "1";
-        keys["is_not_revivable"] = "1";
+        keys["is_not_revivable"] = "1"; // Disable revival.
+        keys["freeroam"] = "2"; // Always enable node roaming.
 
         CBaseEntity@ pXenMinion = g_EntityFuncs.CreateEntity(XEN_ENTITIES[minionType], keys, true);
         if(pXenMinion !is null)

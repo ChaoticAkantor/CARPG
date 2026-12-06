@@ -3,38 +3,84 @@ string strRobogruntSoundCreate = "weapons/mine_deploy.wav";
 string strRobogruntSoundBeam = "debris/beamstart14.wav";
 
 // Precache strings for monsters model swaps.
-string strRobogruntModelF = "models/rgruntf.mdl";
+string strRobogruntModelF = "models/rgruntf.mdl"; // Friendly skin model swap for Robogrunts.
+string strHumanAssassinModelF = "models/hassassinf.mdl"; // Friendly skin model swap for Human (female) assasin.
+string strMaleAssassinModelF = "models/massassinf.mdl"; // Friendly skin model swap for Male assasin.
 string strRobogruntModelClassicShell = "models/hlclassic/shell.mdl"; // Used when Classic mode is enabled.
 string strRobogruntModelClassicShotgunShell = "models/hlclassic/shotgunshell.mdl"; // Used when Classic mode is enabled.
 
 dictionary g_PlayerMinions;
 
-enum MinionType // Minion gun type. Not all are supported.
+enum MinionType // Minion type.
 {
-    MINION_SHOTGUN = 10, // Shotgun + Frags. Keyvalue weapons(10).
-    MINION_MP5 = 3, // MP5 + Frags. Keyvalue weapons(3).
-    MINION_M16 = 5 // M16 + M203. Keyvalue weapons(5).
+    MINION_FEMALEASSASSIN = 0, // Female Assasin.
+    MINION_MALEASSASSIN = 1, // Male assassin.
+    MINION_ROBOGRUNT = 3 // Robogrunt.
 }
+
+const array<float> ROBO_HP_BASE = 
+{
+    300.0f,  // Female Assassin.
+    400.0f,  // Male Assassin.
+    500.0f  // Robogrunt.
+};
 
 const array<float> ROBO_HP_MODIFIERS =
 {
-    0.50,  // Shotgun.
-    0.75,  // MP5.
-    1.00   // M16.
+    1.00,  // Female Assasin.
+    1.00,  // Male Assassin.
+    1.00   // Robogrunt.
 };
 
 const array<float> ROBO_DMG_MODIFIERS = 
 {
-    1.25,  // Shotgun. Pump, not semi-auto so the DPS is terrible without a modifier.
-    1.00,  // MP5.
-    1.00   // M16.
+    1.00,  // Female Assassin.
+    1.00,  // Male Assassin.
+    1.00   // Robogrunt.
+};
+
+const array<float> ROBO_ANIMATION_SPEEDS = 
+{
+    1.25,  // Female Assassin.
+    1.25,  // Male Assassin.
+    1.25   // Robogrunt.
 };
 
 const array<int> MINION_COSTS = 
 {
-    50,  // Shotgun.
-    50,  // MP5.
-    75   // M16.
+    50,  // Female Assassin.
+    50,  // Male Assassin.
+    100   // Robogrunt.
+};
+
+const array<Vector> ROBO_GLOW_COLORS =
+{
+    Vector(125, 75 , 255),   // Female Assassin Orchid.
+    Vector(125, 50, 255),   // Male Assassin Violet.
+    Vector(125, 0, 255)    // Robogrunt Purple.
+};
+
+// Per-type collision bounds relative to each minion's origin; adjust these for testing.
+// Multiplier for each native minion hull; 0.0 preserves the current zero-sized hull.
+const array<float> ROBO_MINION_HULL_MODIFIERS =
+{
+    0.5f, // Female Assassin.
+    0.5f, // Male Assassin.
+    0.5f  // Robogrunt.
+};
+
+const array<string> ROBO_NAMES = 
+{
+    "Android Assassin",
+    "Android Sniper",
+    "Robo Grunt"
+};
+
+const array<string> ROBO_ENTITIES = 
+{
+    "monster_human_assassin",
+    "monster_male_assassin",
+    "monster_robogrunt"
 };
 
 enum SupportType // Index into SUPPORT_COSTS / SUPPORT_NAMES.
@@ -63,29 +109,6 @@ const array<string> SUPPORT_NAMES =
     "Ammo Box:"
 };
 
-const array<Vector> ROBO_GLOW_COLORS =
-{
-    Vector(125, 75 , 255),   // Shotgun Orchid.
-    Vector(125, 50, 255),   // MP5 Violet.
-    Vector(125, 0, 255)    // M16 Purple.
-};
-
-// Per-type collision bounds relative to each minion's origin; adjust these for testing.
-// Multiplier for each native minion hull; 0.0 preserves the current zero-sized hull.
-const array<float> ROBO_MINION_BOUNDS_MODIFIERS =
-{
-    0.5f, // Shotgun.
-    0.5f, // MP5.
-    0.5f  // M16.
-};
-
-const array<string> MINION_NAMES = 
-{
-    "Robogrunt: SPAS-12 + Frags",
-    "Robogrunt: MP5 + Frags",
-    "Robogrunt: M16A1/M203"
-};
-
 // Structure to track minion type.
 class MinionInfo
 {
@@ -105,9 +128,7 @@ class MinionData
     // Monster variables.
     private float m_flMinionPointMax = 100.0f; // Max pool for minions. Can be increased with skill.
     private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
-    private float m_flBaseHealth = 300.0; // Base health of Robogrunts.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
-    private float m_flAnimationSpeed = 1.30; // Animation speed modifier, for ALL types.
 
     // Support Abilities.
     private float m_flSupportThrowSpeed = 150.0f; // Forward speed support items are thrown at.
@@ -225,16 +246,16 @@ class MinionData
     float GetScaledHealth(int minionType = 0)
     {
         if(m_pStats is null)
-            return m_flBaseHealth * ROBO_HP_MODIFIERS[minionType]; // Return base health with type modifier if no stats.
+            return ROBO_HP_BASE[minionType] * ROBO_HP_MODIFIERS[minionType]; // Return base health with type modifier if no stats.
 
-        float minionScaledHealth = m_flBaseHealth; // Start with base health.
+        float minionScaledHealth = ROBO_HP_BASE[minionType]; // Start with base health for each type.
 
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_MINION_HP);
         float skillPower = SKILL_MINION_HP;
-
+        
         float modifier = 1.0f + (skillLevel * skillPower); // Calculate modifier based on skill level.
 
-        minionScaledHealth *= modifier * ROBO_HP_MODIFIERS[minionType]; // Apply skill and type modifier.
+        minionScaledHealth *= modifier * ROBO_HP_MODIFIERS[minionType]; // Apply skill and type modifier after scaling.
 
         return minionScaledHealth;
     }
@@ -253,10 +274,10 @@ class MinionData
 
     void SetMinionBounds(CBaseMonster@ pMonster, int minionType)
     {
-        if(pMonster is null || minionType < 0 || uint(minionType) >= ROBO_MINION_BOUNDS_MODIFIERS.length())
+        if(pMonster is null || minionType < 0 || uint(minionType) >= ROBO_MINION_HULL_MODIFIERS.length())
             return;
 
-        float boundsScale = 0.5f * ROBO_MINION_BOUNDS_MODIFIERS[minionType];
+        float boundsScale = ROBO_MINION_HULL_MODIFIERS[minionType];
         Vector scaledMins = pMonster.pev.mins * boundsScale;
         Vector scaledMaxs = pMonster.pev.maxs * boundsScale;
 
@@ -584,13 +605,13 @@ class MinionData
         // Check resources for spawning new minion.
         if(m_iReservePool + MINION_COSTS[minionType] > maxPool)
         {
-            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Not enough points for " + MINION_NAMES[minionType] + "!\n");
+            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Not enough points for " + ROBO_NAMES[minionType] + "!\n");
             return;
         }
 
         if(m_flAbilityCharge < MINION_COSTS[minionType])
         {
-            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, MINION_NAMES[minionType] + " is recharging!\n");
+            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, ROBO_NAMES[minionType] + " is recharging!\n");
             return;
         }
 
@@ -622,18 +643,28 @@ class MinionData
         keys["origin"] = vecSrc.ToString();
         keys["angles"] = Vector(0, pPlayer.pev.angles.y, 0).ToString();
         keys["targetname"] = "_robominion_" + pPlayer.entindex();
-        keys["displayname"] = string(pPlayer.pev.netname) + "'s " + MINION_NAMES[minionType];
-        keys["weapons"] = "" + (minionType == 0 ? MINION_SHOTGUN : 
-                               minionType == 1 ? MINION_MP5 : 
-                               MINION_M16);
+        keys["displayname"] = string(pPlayer.pev.netname) + "'s " + ROBO_NAMES[minionType];
         keys["health"] = string(scaledHealth);
         keys["scale"] = "1";
-        keys["friendly"] = "1";
         keys["spawnflags"] = "8388608";
         keys["is_player_ally"] = "1";
-        keys["skin"] = "2";
+        keys["is_not_revivable"] = "1"; // Disable revival.
+        keys["bloodcolor"] = "2"; // Set blood color to yellow.
+        keys["freeroam"] = "2"; // Always enable node roaming.
 
-        CBaseEntity@ pRoboMinion = g_EntityFuncs.CreateEntity("monster_robogrunt", keys, true);
+        // Set head based on minion type.
+        if(minionType == MINION_MALEASSASSIN)
+            keys["head"] = "2"; // NV Goggles.
+
+        // Set weapons based on minion type.
+        if(minionType == MINION_FEMALEASSASSIN)
+            keys["weapons"] = "-1";
+        if(minionType == MINION_MALEASSASSIN)
+            keys["weapons"] = "10";
+        if(minionType == MINION_ROBOGRUNT)
+            keys["weapons"] = "5";
+
+        CBaseEntity@ pRoboMinion = g_EntityFuncs.CreateEntity(ROBO_ENTITIES[minionType], keys, true);
         if(pRoboMinion !is null)
         {   
             // Apply glow effect before dispatch.
@@ -663,7 +694,7 @@ class MinionData
             m_flAbilityCharge -= MINION_COSTS[minionType]; // Deduct from ability charge.
 
             g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_STATIC, strRobogruntSoundCreate, 1.0f, ATTN_NORM);
-            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, MINION_NAMES[minionType] + " deployed!\n");
+            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, ROBO_NAMES[minionType] + " deployed!\n");
 
             // Place the spawn portal at the centre of the minion's bounding box.
             Vector vecMinionCenter = (pRoboMinion.pev.absmin + pRoboMinion.pev.absmax) * 0.5f;
@@ -707,14 +738,17 @@ class MinionData
                 continue;
             }
             
-            // Cast monster and check monster is not null.
+             // Cast to CBaseMonster to check monster-specific properties.
             CBaseMonster@ pMonster = cast<CBaseMonster@>(pExistingMinion);
-            if(pMonster !is null)
+
+            // Set some values after casting incase they override.
+            int minionType = m_hMinions[i].type;
+            if(minionType >= 0 && uint(minionType) < ROBO_ANIMATION_SPEEDS.length())
             {
-                // Set some values after casting incase they override.
-                pMonster.pev.framerate = m_flAnimationSpeed; // Animation speed modifier, make them far more useful.
-                pMonster.m_flFieldOfView = -1.0; // Max their field of view.
+                pMonster.pev.framerate = ROBO_ANIMATION_SPEEDS[minionType]; // Different speeds per minion type.
             }
+
+            pMonster.m_flFieldOfView = -1.0; // Max their field of view.
 
             // Check if minion has gained a frag, transfer to owner.
             if(pExistingMinion.pev.frags > 0)
@@ -1009,9 +1043,9 @@ class MinionMenu
         m_pMenu.SetTitle("[Robot Control Menu]\n");
         
         // Add minion deployment options.
-        for(uint i = 0; i < MINION_NAMES.length(); i++) 
+        for(uint i = 0; i < ROBO_NAMES.length(); i++) 
         {
-            m_pMenu.AddItem("Deploy " + MINION_NAMES[i] + " (Need: " + MINION_COSTS[i] + ")\n", any(i));
+            m_pMenu.AddItem("Deploy " + ROBO_NAMES[i] + " (Need: " + MINION_COSTS[i] + ")\n", any(i));
         }
 
         // Add support options. Each has its own menu ID and its own create function.
@@ -1047,7 +1081,7 @@ class MinionMenu
                 // Teleport existing minions.
                 m_pOwner.TeleportMinions(pPlayer);
             }
-            else if(choice >= 0 && uint(choice) < MINION_NAMES.length())
+            else if(choice >= 0 && uint(choice) < ROBO_NAMES.length())
             {
                 // Spawn new minion with selected weapon.
                 m_pOwner.SpawnSpecificMinion(pPlayer, choice);
