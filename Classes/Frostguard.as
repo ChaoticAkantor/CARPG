@@ -7,8 +7,7 @@ string strBarrierLinkSprite = "sprites/zbeam6.spr";
 string strBarrierGibModel = "models/glassgibs.mdl";
 
 const Vector BARRIER_COLOR = Vector(130, 200, 255); // R G B.
-const float BARRIER_PROTECTION_RANGE = 50 * 16.0f; // Range in units for the barrier protection to work.
-const float BARRIER_LINK_RANGE = 50.0f * 16.0f; // Range in units for the barrier to play link effects.
+const float BARRIER_LINK_RANGE = 80.0f * 16.0f; // Range in units for the barrier to play link effects.
 
 dictionary g_PlayerBarriers; // Dictionary to store player Barrier data.
 
@@ -35,6 +34,7 @@ void UpdateFrostguards()
 
 class BarrierData
 {
+    // Barrier.
     private bool m_bActive = false;
     private float m_flAbilityMax = 100.0f; // Base Max HP of Ice Shield.
     private float m_flAbilityRechargeTime = 20.0f; // Time it takes for the ability to fully recharge.
@@ -43,12 +43,14 @@ class BarrierData
     private float m_flBarrierDeactivateCost = 0.30f; // Energy cost percentage when manually deactivating barrier.
     private float m_flToggleCooldown = 0.5f; // Cooldown between toggles.
 
+    // Sound effect.
     private int m_iActiveSoundStartPitch = PITCH_NORM; // Pitch of the shield sounds at full charge. Pitch never drops below this.
     private int m_iActiveSoundMaxPitch = 180; // Pitch of the shield sounds when the shield is nearly depleted.
     private int m_iActiveSoundPitch = PITCH_NORM; // Pitch currently applied to the active loop.
 
-    // Link skill.
-    private float m_flLinkedDamageReductionMax = 0.80f; // Maximum reduction to shield charge damage from linked players.
+    // Shield share skill.
+    private float m_flShieldDamageReduction = 0.0f;
+    private float m_flShieldDamageReductionMax = 0.90f; // Maximum reduction to shield charge damage.
     
 
     // Timers.
@@ -132,14 +134,7 @@ class BarrierData
     float GetAbilityRechargeRate() { return GetScaledShieldMaxHP() / m_flAbilityRechargeTime * GetScaledAbilityRecharge(); } // Shield HP recharged per second.
     float GetActiveRechargeRate() { return GetScaledActiveRecharge(); } // Get active recharge rate.
     int GetLinkedPlayerCount() { return int(m_LinkedPlayerIndexes.length()); }
-    float GetLinkedDamageReduction()
-    {
-        if(m_pStats is null)
-            return 0.0f;
-
-        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FROSTGUARD_TEAMLINK);
-        return Math.min(float(skillLevel) * SKILL_FROSTGUARD_TEAMLINK * float(GetLinkedPlayerCount()), m_flLinkedDamageReductionMax);
-    }
+    float GetShieldDamageReduction() { return m_flShieldDamageReduction; }
 
     bool IsLinkedPlayer(CBasePlayer@ pPlayer)
     {
@@ -169,7 +164,7 @@ class BarrierData
             m_flAbilityCharge = scaledMax;
     }
 
-    void HandleBarrier(CBasePlayer@ pPlayer, CBaseEntity@ attacker, float incomingDamage, float& out modifiedDamage, CBasePlayer@ pProtectedPlayer = null, float flChargeDamageReduction = 0.0f)
+    void HandleBarrier(CBasePlayer@ pPlayer, CBaseEntity@ attacker, float incomingDamage, float& out modifiedDamage, CBasePlayer@ pProtectedPlayer = null)
     {
         if(pPlayer is null || incomingDamage <= 0.0f)
             return;
@@ -181,6 +176,13 @@ class BarrierData
         float reduction = GetDamageReduction();
         float blockedDamage = incomingDamage * reduction;
         modifiedDamage = incomingDamage - blockedDamage;
+
+        if(blockedDamage > 0.0f && m_pStats !is null)
+        {
+            float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FROSTGUARD_TEAMLINK);
+            m_flShieldDamageReduction = Math.clamp(0.0f, m_flShieldDamageReductionMax, m_flShieldDamageReduction + skillLevel * SKILL_FROSTGUARD_TEAMLINK);
+        }
+        float shieldDamage = blockedDamage * (1.0f - GetShieldDamageReduction());
         
         // Don't apply damage reflection if the attacker is the player themselves.
         // or another player protected by this barrier.
@@ -217,7 +219,6 @@ class BarrierData
         EffectBarrierDamage(pProtectedPlayer.pev.origin, pProtectedPlayer);
         
         // Drain barrier health (energy).
-        float shieldDamage = blockedDamage * (1.0f - Math.min(Math.max(flChargeDamageReduction, 0.0f), 1.0f));
         DrainEnergy(pPlayer, shieldDamage);
 
         // Absorb a portion of the damage as health, to the shield owner only.
@@ -241,7 +242,7 @@ class BarrierData
                 absorbmsg.WriteCoord(maxs.z); // Bounding-box maximum Z.
                 absorbmsg.WriteCoord(80.0f); // Bubble column height.
                 absorbmsg.WriteShort(GetModelIndex(strHealAuraEffectSprite)); // Bubble sprite model index.
-                absorbmsg.WriteByte(6); // Number of bubbles.
+                absorbmsg.WriteByte(3); // Number of bubbles.
                 absorbmsg.WriteCoord(6.0f); // Bubble rise speed.
             absorbmsg.End();
         }
@@ -279,6 +280,7 @@ class BarrierData
         else // MANUAL DEACTIVATION.
         {
             m_bActive = false;
+            m_flShieldDamageReduction = 0.0f;
             ToggleGlow(pPlayer);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strBarrierBreakSound, 1.0f, ATTN_NORM, 0, PITCH_NORM);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.0f, ATTN_NORM, SND_STOP, 100);
@@ -435,6 +437,7 @@ class BarrierData
         if(m_bActive)
         {
             m_bActive = false;
+            m_flShieldDamageReduction = 0.0f;
             ToggleGlow(pPlayer);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_ITEM, strBarrierBreakSound, 1.0f, ATTN_NORM, 0, PITCH_NORM);
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.0f, ATTN_NORM, SND_STOP, 100); // Stop looping sound here too.
@@ -536,11 +539,11 @@ class BarrierData
             snowmsg.WriteCoord(centerPos.y); // Trail end Y.
             snowmsg.WriteCoord(centerPos.z); // Trail end Z.
             snowmsg.WriteShort(GetModelIndex(strBarrierReflectSprite)); // Trail sprite model index.
-            snowmsg.WriteByte(3); // Number of sprites.
+            snowmsg.WriteByte(2); // Number of sprites.
             snowmsg.WriteByte(1); // Sprite lifetime in tenths of a second.
-            snowmsg.WriteByte(2); // Sprite scale in tenths of a unit.
-            snowmsg.WriteByte(25); // Forward velocity in tens of units.
-            snowmsg.WriteByte(15); // Random velocity in tens of units.
+            snowmsg.WriteByte(5); // Sprite scale in tenths of a unit.
+            snowmsg.WriteByte(20); // Forward velocity in tens of units.
+            snowmsg.WriteByte(10); // Random velocity in tens of units.
             snowmsg.End(); // Finish the sprite-trail temp-entity message.
     }
 }
