@@ -18,7 +18,7 @@ const float SKILL_BASIC_MEDKITCAPACITY = 0.10f; // Medkit capacity increase per 
 // Minion Class ('mancers) exclusive.
 const float SKILL_MINION_POINT = 0.10f; // Percent increase to max reserve per level.
 const float SKILL_MINION_HP = 0.10f; // HP percent increase for minions per level.
-const float SKILL_MINION_REGEN = 0.0008f; // Max HP regen percent for minions per level.
+const float SKILL_MINION_REGEN = 0.0005f; // Max HP regen percent for minions per level.
 const float SKILL_MINION_DAMAGE = 0.10f; // Damage percent increase for minions per level.
 const float SKILL_MINION_LIFESTEAL = 0.03f; // Minion lifesteal percent to players (team) per level.
 
