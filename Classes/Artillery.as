@@ -23,7 +23,7 @@ class MortarStrikeData
     private float m_flAbilityMax = 1.0f; // Maximum ability charge.
     private float m_flAbilityCost = 1.0f; // Amount of charge to use per mortar strike.
     private float m_flAbilityRechargeTime = 30.0f; // Time in seconds to fully recharge from empty.
-    private float m_flMortarStrikeBaseDamage = 30.0f; // Base damage of each mortar.
+    private float m_flMortarStrikeBaseDamage = 40.0f; // Base damage of each mortar.
     private float m_flMortarStrikeRange = 250.0f * 16.0f; // Max range of the mortar targeting location.
     private float m_flMortarStrikeRadius = 50.0f * 16.0f; // Radius of the mortar explosion
 
@@ -32,6 +32,12 @@ class MortarStrikeData
     float m_flMortarStrikeClusterDamage = 0.10f; // Base damage of mortar to use for each cluster explosion.
     float m_flMortarStrikeClusterRadius = 1.00f; // % of base radius for each cluster explosion.
     float m_flMortarStrikeClusterDisperseRadius = 15.0f * 16.0f; // Dispersion radius for clusters.
+
+    // Incendiary skill.
+    float m_flMortarStrikeIncendiaryDamage = 0.10f; // Base fraction of explosion hit damage per fire tick.
+    float m_flMortarStrikeIncendiaryDuration = 10.0f; // Duration of the incendiary effect.
+    float m_flMortarStrikeIncendiaryInterval = 0.5f; // Interval between incendiary damage ticks.
+    private bool m_bMortarExplosionActive = false; // Identifies mortar damage in the synchronous damage hook.
 
     // Timers.
     private float m_flCooldown = 0.8f; // Cooldown time between mortar uses.
@@ -93,6 +99,38 @@ class MortarStrikeData
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE);
         return baseDamage * (1.0f + SKILL_ARTILLERY_MORTARCLUSTERDAMAGE * skillLevel);
     }
+
+    float GetScaledIncendiaryDamagePercent()
+    {
+        if(m_pStats is null || m_pStats.GetSkillLevel(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE) <= 0)
+            return 0.0f;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE);
+        return m_flMortarStrikeIncendiaryDamage * (1.0f + SKILL_ARTILLERY_INCIDIARYDAMAGE * skillLevel);
+    }
+
+    float GetScaledIncendiaryDamage()
+    {
+        return GetScaledMortarDamage() * GetScaledIncendiaryDamagePercent();
+    }
+
+    void ApplyIncendiaryDamage(CBasePlayer@ pPlayer, CBaseEntity@ pVictim, float damage)
+    {
+        if(!m_bMortarExplosionActive || pPlayer is null || damage <= 0.0f || m_flMortarStrikeIncendiaryInterval <= 0.0f)
+            return;
+
+        CBaseMonster@ pMonster = cast<CBaseMonster@>(pVictim);
+        if(pMonster is null || !pMonster.IsAlive() || pMonster.IRelationship(pPlayer) == R_AL)
+            return;
+
+        float fireDamage = damage * GetScaledIncendiaryDamagePercent();
+        float fireTicks = m_flMortarStrikeIncendiaryDuration / m_flMortarStrikeIncendiaryInterval;
+        if(StartDragonsBreathBurn(pMonster, pPlayer, fireDamage, m_flMortarStrikeIncendiaryInterval, fireTicks))
+            ShowDragonsBreathBurn(pMonster);
+    }
+
+    float GetMortarIncendiaryDuration() { return m_flMortarStrikeIncendiaryDuration; }
+    float GetMortarIncendiaryInterval() { return m_flMortarStrikeIncendiaryInterval; }
 
     float GetScaledMortarRadius()
     {
@@ -222,8 +260,11 @@ class MortarStrikeData
         
         g_Utility.TraceLine(vecSrc, vecEnd, dont_ignore_monsters, pPlayer.edict(), tr);
         
-        // Only allow targeting on the floor.
-        if(tr.pHit !is null && tr.flFraction < 1.0 && tr.vecPlaneNormal.z >= 0.7)
+        CBaseEntity@ pTarget = tr.pHit !is null ? g_EntityFuncs.Instance(tr.pHit) : null;
+        bool bMonsterTarget = pTarget !is null && !pTarget.IsPlayer() && cast<CBaseMonster@>(pTarget) !is null;
+
+        // Allow targeting the floor or a monster.
+        if(tr.pHit !is null && tr.flFraction < 1.0 && (tr.vecPlaneNormal.z >= 0.7 || bMonsterTarget))
         {
             m_flAbilityCharge = Math.max(0.0f, m_flAbilityCharge - abilityCost); // Deduct ability cost.
             
@@ -262,7 +303,7 @@ class MortarStrikeData
             targetMsg.WriteCoord(position.x);
             targetMsg.WriteCoord(position.y);
             targetMsg.WriteCoord(position.z + 32.0);
-            targetMsg.WriteShort(g_EngineFuncs.ModelIndex(strMortarStrikeTargetSprite));
+            targetMsg.WriteShort(GetModelIndex(strMortarStrikeTargetSprite));
             targetMsg.WriteByte(0); // Starting frame.
             targetMsg.WriteByte(0); // Frame rate.
             targetMsg.WriteByte(int(m_flMortarStrikeDelay * 10.0)); // Life.
@@ -301,6 +342,7 @@ class MortarStrikeData
 
     private void CreateExplosion(Vector position, CBasePlayer@ pAttacker, float damage, float radius)
     {
+        m_bMortarExplosionActive = true;
         g_WeaponFuncs.RadiusDamage(
             position,
             pAttacker.pev,
@@ -308,8 +350,9 @@ class MortarStrikeData
             damage,
             radius,
             CLASS_PLAYER,
-            DMG_GENERIC
+            DMG_BLAST
         );
+        m_bMortarExplosionActive = false;
 
         // Visual only, damage is dealt above. The API's radius is 2.5x its magnitude, clamped to keep the sprite scale valid.
         int min = 10; // Min to scale.
