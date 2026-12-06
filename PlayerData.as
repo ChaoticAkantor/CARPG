@@ -1472,7 +1472,7 @@ class PlayerData
             RPGHudText += "XP Bonus: " + "(+" + (GetCurrentXPMultiplier() - g_iScoreToXP) + ")" + "\n\n"; // XP per score bonus.
 
         if(stats.GetSkillPoints() > 0) 
-            RPGHudText += "SP: " + stats.GetSkillPoints() + "\n\n"; // Current skillpoints.
+            RPGHudText += "Skillpoints: " + stats.GetSkillPoints() + "\n\n"; // Current skillpoints.
 
         if (stats.GetSkillLevel(SkillID::SKILL_BASIC_AMMOREGEN) > 0)
             RPGHudText += "Ammo Resupply: " + int(g_flAmmoResupplyTimer);
