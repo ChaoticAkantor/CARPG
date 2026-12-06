@@ -138,6 +138,9 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                     {
                         current = minionData.GetAbilityCharge();
                         maximum = minionData.GetAbilityMax();
+                        if(stats !is null && stats.GetSkillLevel(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION) > 0)
+                            resourceInfo += "[DMG Reduction: " + formatFloat(minionData.GetDamageReduction() * 100, "f", 0, 2) + "%]\n";
+
                         array<MinionInfo>@ minions = minionData.GetMinions();
                         if(minions !is null && minions.length() > 0)
                         {
