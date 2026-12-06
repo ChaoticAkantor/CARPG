@@ -121,7 +121,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION) > 0)
                             resourceInfo += "[DMG Reduction: " +  formatFloat(bloodlust.GetDamageReduction(pPlayer) * 100, "f", 0, 2) + "%]\n";
 
-                        resourceInfo += "[DMG Charge: " +  formatFloat(bloodlust.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%]\n";
+                        resourceInfo += "[DMG Ability Charge: " +  formatFloat(bloodlust.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%]\n";
 
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_VAMPIRE_OVERHEAL) > 0)
                             resourceInfo += "[Lifesteal Overheal: " + formatFloat(bloodlust.GetScaledOverhealPercent() * 100, "f", 0, 0) + "%]";
@@ -279,11 +279,11 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                             
                         if(barrier.IsActive())
                         {
-                            if(stats !is null && stats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_TEAMLINK) > 0)
-                                resourceInfo += "[Linked: " + barrier.GetLinkedPlayerCount() + "] [Link DR: " + formatFloat(barrier.GetLinkedDamageReduction() * 100, "f", 0, 2) + "%] ";
+                            if((stats !is null && stats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_TEAMLINK) > 0) || barrier.GetShieldDamageReduction() > 0.0f)
+                                resourceInfo += "[Links: " + barrier.GetLinkedPlayerCount() + "] [Shield DR: " + formatFloat(barrier.GetShieldDamageReduction() * 100, "f", 0, 2) + "%]\n";
 
                             if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_DAMAGEREFLECT) > 0)
-                                resourceInfo += "[DMG Reflect: " + formatFloat(barrier.GetScaledDamageReflection() * 100, "f", 0, 2) + "%] ";
+                                resourceInfo += "[DMG Reflect: " + formatFloat(barrier.GetScaledDamageReflection() * 100, "f", 0, 2) + "%]\n";
 
                             if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_HPABSORB) > 0)
                                 resourceInfo += "[HP Absorb: " + formatFloat(barrier.GetScaledHealthAbsorb() * 100, "f", 0, 2) + "%]\n";
@@ -311,7 +311,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         if(currentItem !is null && pPlayer.m_hActiveItem.GetEntity() is currentItem)
                             hasShockRifleEquipped = true;
                         
-                        resourceInfo += "[DMG Charge: " + formatFloat(shockData.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%] ";
+                        resourceInfo += "[Ability DMG Charge: " + formatFloat(shockData.GetScaledDamageAbilityCharge() * 100, "f", 0, 2) + "%] ";
 
                         if(hasShockRifleEquipped)
                         {
@@ -402,6 +402,9 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         resourceInfo += "[Cluster DMG: " + formatFloat(mortar.GetScaledClusterDamage(), "f", 0, 2) + " x " + mortar.GetScaledClusterCount() + "]\n";
 
                         resourceInfo += "[Mortar Radius: " + formatFloat(mortar.GetClusterRadius() / 16.0f, "f", 0, 2) + "ft] ";
+
+                        if(stats !is null && stats.GetSkillLevel(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE) > 0)
+                        resourceInfo += "[Fire DMG: " + formatFloat(mortar.GetScaledIncendiaryDamage(), "f", 0, 2) + " x " + formatFloat(mortar.GetMortarIncendiaryDuration(), "f", 0, 2) + "s] ";
                     }
                 }
                 break;

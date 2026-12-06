@@ -191,8 +191,8 @@ string GetClassDescription(PlayerClass pClass)
             return
                 "{Super Shockrifle}.\n\n"
                 "Equips a supercharged version of the Shockrifle.\n"
-                "Damage dealt will recharge your ability by a very small amount, even whilst holding a Shockrifle.\n"
-                "Ability will not recharge over time whilst holding a Shockrifle.\n"
+                "Damage dealt to monsters recharges your ability by a small amount, regardless of your equipped weapon.\n"
+                "Ability will not recharge over time while you have a Shockrifle.\n"
                 "Picking up any Shockroach will convert it to a Super Shockroach.\n"
                 "Alt-fire will restore AP for allies hit by the beams.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
@@ -229,8 +229,8 @@ string GetClassDescription(PlayerClass pClass)
         case PlayerClass::CLASS_ARTILLERY:
             return
                 "{Mortar Strike}.\n\n"
-                "Target the ground and activate the ability to call a delayed mortar strike.\n"
-                "Skills increase its damage and radius, and unlock scattered cluster explosions.\n"
+                "Target the ground or a monster and activate the ability to call a delayed mortar strike.\n"
+                "More skills can be unlocked to add extra effects to this ability.\n"
                 "Type skills to spend skillpoints.\n"
                 "Type in console: Bind mouse3 \"say UseAbility\" to use your Class Ability.\n";
 
