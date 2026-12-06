@@ -48,7 +48,7 @@ const array<int> ZOMBIE_BODYGROUPS =
 const array<float> NECRO_HP_BASE = 
 {
     250.0f,   // Headcrab (Hand).
-    300.0f,  // Zombie (soldier type).
+    400.0f,  // Zombie (soldier type).
     500.0f,  // Skeleton.
     600.0f  // Abomination (Gonome).
 };

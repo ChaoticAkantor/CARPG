@@ -24,10 +24,10 @@ const float SKILL_MINION_LIFESTEAL = 0.03f; // Minion lifesteal percent to playe
 
 // Medic.
 const float SKILL_MEDIC_HEALPERCENT = 0.20f; // Percent increase to max health healed per level.
-const float SKILL_MEDIC_HEALREGEN = 0.50f; // Max HP % healed per interval after initial heal, per level (divided by 100).
+const float SKILL_MEDIC_HEALREGEN = 1.00f; // Max HP % healed per interval after initial heal, per level (divided by 100).
 const float SKILL_MEDIC_POISON = 0.20f; // Percent increase to acid damage per level to enemies in heal radius.
 const float SKILL_MEDIC_REVIVE = 5.00f; // Reduce revive cooldown in seconds per level.
-const float SKILL_MEDIC_HEALAP = 1.50f; // Percent of max AP to heal per level (divided by 100).
+const float SKILL_MEDIC_HEALAP = 0.50f; // Percent of max AP to heal per level (divided by 100).
 const float SKILL_MEDIC_OVERHEAL = 0.05f; // Percent of target's max HP to overheal from healing per level.
 
 // Vampire.
@@ -50,7 +50,7 @@ const float SKILL_ROBOMANCER_DAMAGEREDUCTION = 0.03f; // Owner damage reduction 
 const float SKILL_ROBOMANCER_FABRICATIONSTRENGTH = 0.15f; // Strength of Fabrication items per level.
 
 // Xenomancer.
-const float SKILL_XENOMANCER_EVOLUTION = 0.20f; // Xeno minion % HP and damage per level. First point spent increases reserve cost and changes how minions look.
+const float SKILL_XENOMANCER_EVOLUTION = 0.25f; // Xeno minion % HP and damage per level. First point spent increases reserve cost and changes how minions look.
 
 // Necromancer.
 const float SKILL_NECROMANCER_RATS = 0.05f; // Rat % cooldown reduction per level.

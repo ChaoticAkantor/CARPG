@@ -20,7 +20,7 @@ enum MinionType // Minion type.
 
 const array<float> ROBO_HP_BASE = 
 {
-    300.0f,  // Female Assassin.
+    400.0f,  // Female Assassin.
     400.0f,  // Male Assassin.
     500.0f  // Robogrunt.
 };

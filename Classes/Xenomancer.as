@@ -25,7 +25,7 @@ const array<float> XEN_HP_BASE =
     300.0f,  // Pit Drone.
     400.0f,  // Bullsquid.
     400.0f,  // Shocktrooper.
-    500.0f   // Baby Gargantua.
+    600.0f   // Baby Gargantua.
 };
 
 const array<float> XEN_HP_MODIFIERS = 
@@ -48,11 +48,11 @@ const array<float> XEN_DAMAGE_MODIFIERS =
 
 const array<float> XEN_ANIMATION_SPEEDS = 
 {
-    1.50,  // Houndeye.
-    1.50,  // Pit Drone.
-    1.50,  // Bullsquid.
+    1.40,  // Houndeye.
+    1.30,  // Pit Drone.
+    1.30,  // Bullsquid.
     1.50,  // Shocktrooper.
-    1.50   // Baby Gargantua.
+    1.30   // Baby Gargantua.
 };
 
 const array<int> XEN_COSTS = // Pool cost per summon of each type.
