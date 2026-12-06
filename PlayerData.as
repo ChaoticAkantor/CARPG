@@ -109,10 +109,10 @@ int g_iScoreToXP = 1; // Amount of XP each score point is worth, 1 = 1 score is 
 int g_iXPPerScorePerMaxedClass = 1; // Extra XP per score for each class at the level cap.
 int g_iXPPerScorePerRank = 1; // Extra XP per score for each rank level (fractions are truncated after multiplying by rank).
 int g_iMaxRankXPBonus = 50; // Maximum possible bonus that can be gained from ranks. Negative = no cap.
-int g_iMaxRebirthRank = 9999; // Rank ceiling; effectively unlimited. To impose a real limit, enable g_bLimitMaxRank in SkillDefs.as.
+int g_iMaxRebirthRank = 2147483647; // Upper Rank limit.
 int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
-int g_iClassXPBase = 30;// Base XP needed for a class's first level up.
-float g_flClassXPMult = 1.15f; // Multiply XP needed by this factor for each level.
+int g_iClassXPBase = 25; // Base XP needed for a class's first level up.
+float g_flClassXPMult = 1.05f; // Multiply XP needed by this factor for each level.
 int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every rank up (flat); equals the total XP to level a class from 1 to max level.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)
