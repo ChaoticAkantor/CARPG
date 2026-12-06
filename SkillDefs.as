@@ -17,8 +17,8 @@ const float SKILL_BASIC_MEDKITCAPACITY = 0.10f; // Medkit capacity increase per 
 // Class-specific skills.
 // Minion Class ('mancers) exclusive.
 const float SKILL_MINION_POINT = 0.10f; // Percent increase to max reserve per level.
-const float SKILL_MINION_HP = 0.25f; // HP percent increase for minions per level.
-const float SKILL_MINION_REGEN = 0.001f; // Max HP regen percent for minions per level.
+const float SKILL_MINION_HP = 0.10f; // HP percent increase for minions per level.
+const float SKILL_MINION_REGEN = 0.0008f; // Max HP regen percent for minions per level.
 const float SKILL_MINION_DAMAGE = 0.10f; // Damage percent increase for minions per level.
 const float SKILL_MINION_LIFESTEAL = 0.03f; // Minion lifesteal percent to players (team) per level.
 
@@ -54,14 +54,14 @@ const float SKILL_XENOMANCER_EVOLUTION = 0.20f; // Xeno minion % HP and damage p
 
 // Necromancer.
 const float SKILL_NECROMANCER_RATS = 0.05f; // Rat % cooldown reduction per level.
-const float SKILL_NECROMANCER_MIASMA = 0.20f; // Percent increase to base miasma damage per level, on each active minion.
+const float SKILL_NECROMANCER_MIASMA = 0.10f; // Percent increase to base miasma damage per level, on each active minion.
 
 // Frostguard.
 const float SKILL_FROSTGUARD_SHIELDHP = 0.20f; // Ice shield HP percent increase per level.
-const float SKILL_FROSTGUARD_DAMAGEREFLECT = 0.08f; // Damage reflect per level.
-const float SKILL_FROSTGUARD_ACTIVERECHARGE = 0.03f; // Active shield recharge per level.
+const float SKILL_FROSTGUARD_DAMAGEREFLECT = 0.06f; // Damage reflect per level.
+const float SKILL_FROSTGUARD_ACTIVERECHARGE = 0.02f; // Active shield recharge per level.
 const float SKILL_FROSTGUARD_HPABSORB = 0.06f; // HP absorb from damage reflected per level.
-const float SKILL_FROSTGUARD_TEAMLINK = 0.06f; // Shield charge damage reduction per level, per linked player (80% cap).
+const float SKILL_FROSTGUARD_TEAMLINK = 0.005f; // Shield charge damage reduction per hit, per level (90% cap).
 
 // Cloaker.
 const float SKILL_CLOAKER_CLOAKDAMAGE = 0.10f; // Cloak damage multiplier increase per level.
@@ -71,7 +71,7 @@ const float SKILL_CLOAKER_DRAINREDUCTION = 0.05f; // Percent drain reduction.
 const float SKILL_CLOAKER_SPEED = 0.10f; // Percent speed increase while cloaked.
 
 // Shocktrooper.
-const float SKILL_SHOCK_CAPACITY = 0.20f; // Shockrifle capacity per level.
+const float SKILL_SHOCK_CAPACITY = 0.15f; // Shockrifle capacity per level.
 const float SKILL_SHOCK_DAMAGE = 0.10f; // Shockrifle damage per level.
 const float SKILL_SHOCK_LIGHTNING = 0.02f; // Shockrifle damage % as area lightning damage per level.
 const float SKILL_SHOCK_DISPLACER = 0.05f; // Displacer Orb cooldown reduction per level.
@@ -95,6 +95,7 @@ const float SKILL_ARTILLERY_MORTARRADIUS = 0.20f; // Mortar strike damage radius
 const float SKILL_ARTILLERY_MORTARCLUSTER = 0.20f; // Mortar strike increase % clusters per level.
 const float SKILL_ARTILLERY_MORTARCLUSTERDAMAGE = 0.10f; // Mortar strike increase % cluster damage per level.
 const float SKILL_ARTILLERY_MORTARCHARGES = 1.0f; // Mortar charges per level (internally just an ability max increase).
+const float SKILL_ARTILLERY_INCIDIARYDAMAGE = 0.10f; // % Incendiary damage per level.
 
 // Rank system settings.
 bool g_bSkillDiminishingReturns = true; // Skill levels above a skill's base level give diminishing returns. If false, they scale linearly.
@@ -220,6 +221,7 @@ enum SkillID
     SKILL_ARTILLERY_MORTARCLUSTER,
     SKILL_ARTILLERY_MORTARCLUSTERDAMAGE,
     SKILL_ARTILLERY_MORTARCHARGES,
+    SKILL_ARTILLERY_INCIDIARYDAMAGE,
 
     // Total.
     SKILL_MAX_COUNT
@@ -335,7 +337,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_DAMAGEREFLECT)] = SkillDefinition("Iceshield: Damage Reflect", "Increases shield damage reflect. Adds damage reflection to enemies that damage the shield.", 5, SKILL_FROSTGUARD_DAMAGEREFLECT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_ACTIVERECHARGE)] = SkillDefinition("Iceshield: Active Recharge", "Increases shield recharge. Adds shield recharge whilst shield is active.", 5, SKILL_FROSTGUARD_ACTIVERECHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_HPABSORB)] = SkillDefinition("Iceshield: HP Absorb", "Increases shield HP absorb. Adds damage dealt to shield transferred to your HP.", 5, SKILL_FROSTGUARD_HPABSORB * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_TEAMLINK)] = SkillDefinition("Iceshield: Share Shield", "Increases shield absorption per protected player (maximum 90%). Adds sharing your shield with nearby players, absorbing damage dealt to them.", 5, SKILL_FROSTGUARD_TEAMLINK * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_TEAMLINK)] = SkillDefinition("Iceshield: DR & Team Shield", "Each hit adds shield damage reduction (maximum 90%). Shares your shield with nearby players. Reduction is lost when the shield shatters.", 5, SKILL_FROSTGUARD_TEAMLINK * 100.0f, "% per hit", 1.0f);
 
     // Shocktrooper.
     @g_SkillDefs[int(SkillID::SKILL_SHOCK_CAPACITY)] = SkillDefinition("Shockroach: Capacity", "Increases shockrifle capacity.", 5, SKILL_SHOCK_CAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
@@ -369,6 +371,7 @@ void InitializeSkillDefinitions()
     @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTER)] = SkillDefinition("Mortar: Clusters", "Increases amount of clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTER * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE)] = SkillDefinition("Mortar: Cluster Damage", "Increases the damage of mortar clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTERDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
     @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCHARGES)] = SkillDefinition("Mortar: Charges", "Increases the number of maximum mortar ability charges.", 5, SKILL_ARTILLERY_MORTARCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE)] = SkillDefinition("Mortar: Incendiary Damage", "Adds fire damage over time to mortar and cluster hits. Increases fire damage per tick. Burns for 10s.", 5, SKILL_ARTILLERY_INCIDIARYDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
 }
 
 // Returns the standard skill IDs (shared across all classes).
@@ -494,6 +497,7 @@ array<SkillID> GetClassSkillIDs(PlayerClass pClass)
             result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCLUSTER);
             result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE);
             result.insertLast(SkillID::SKILL_ARTILLERY_MORTARCHARGES);
+            result.insertLast(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE);
             break;
     }
     return result;
