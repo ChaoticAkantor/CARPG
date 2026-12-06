@@ -301,7 +301,7 @@ void PrecacheMonster()
 
 void PrecacheClass()
 {
-    //PrecacheModelIndexed("sprites/tinyspit.spr"); // Attempt to fix tinyspit model index error.
+    PrecacheModelIndexed("sprites/tinyspit.spr"); // Attempt to fix tinyspit model index error.
 
     // CARPG Systems Precache.
         // Sounds.
@@ -621,24 +621,25 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
             {
                 case PlayerClass::CLASS_SHOCKTROOPER:
                 {
-                    // Check if player has shock rifle equipped.
-                    CBasePlayerWeapon@ pWeapon = cast<CBasePlayerWeapon@>(pAttacker.m_hActiveItem.GetEntity());
-                    if(pWeapon !is null && pWeapon.GetClassname() == "weapon_shockrifle")
+                    if(g_ShockRifleData.exists(steamID))
                     {
-                        if(g_ShockRifleData.exists(steamID))
+                        ShockRifleData@ shockRifle = cast<ShockRifleData@>(g_ShockRifleData[steamID]);
+                        if(shockRifle !is null)
                         {
-                            ShockRifleData@ shockRifle = cast<ShockRifleData@>(g_ShockRifleData[steamID]);
-                            if(shockRifle !is null)
+                            CBasePlayerWeapon@ pWeapon = cast<CBasePlayerWeapon@>(pAttacker.m_hActiveItem.GetEntity());
+                            bool hasActiveShockRifle = pWeapon !is null && pWeapon.GetClassname() == "weapon_shockrifle";
+                            if(hasActiveShockRifle)
                             {
                                 float damageMultiplier = shockRifle.GetScaledDamage();
                                 info.flDamage *= damageMultiplier; // Scaling damage multiplier for shocktroopers.
+                            }
 
-                                if(!isFriendlyDamage)
+                            if(!isFriendlyDamage)
                                 shockRifle.ProcessDamageAbilityCharge(pAttacker, info.flDamage); // Process ability charge on damage dealt.
 
-                                // Discharge chain lightning from the primary hit.
+                            // Discharge chain lightning from the primary hit.
+                            if(hasActiveShockRifle)
                                 shockRifle.ApplyLightningStrike(pAttacker, victim, info.flDamage);
-                            }
                         }
                     }
                     break;
@@ -667,6 +668,16 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
                         DragonsBreathData@ db = cast<DragonsBreathData@>(g_PlayerDragonsBreath[steamID]);
                         if(db !is null && !isFriendlyDamage)
                             db.ProcOnDamage(pAttacker, victim, info.pInflictor, info.flDamage, info.bitsDamageType);
+                    }
+                    break;
+                }
+                case PlayerClass::CLASS_ARTILLERY:
+                {
+                    if(g_PlayerMortarStrikes.exists(steamID))
+                    {
+                        MortarStrikeData@ mortar = cast<MortarStrikeData@>(g_PlayerMortarStrikes[steamID]);
+                        if(mortar !is null && !isFriendlyDamage && info.pInflictor is pAttacker && (info.bitsDamageType & DMG_BLAST) != 0)
+                            mortar.ApplyIncendiaryDamage(pAttacker, victim, info.flDamage);
                     }
                     break;
                 }
@@ -770,7 +781,7 @@ HookReturnCode PlayerTakeDamage(DamageInfo@ pDamageInfo)
     if(linkedBarrier !is null && linkedOwner !is null)
     {
         CBaseEntity@ barrierAttacker = (attacker !is null) ? attacker : cast<CBaseEntity@>(pPlayer);
-        linkedBarrier.HandleBarrier(linkedOwner, barrierAttacker, pDamageInfo.flDamage, pDamageInfo.flDamage, pPlayer, linkedBarrier.GetLinkedDamageReduction());
+        linkedBarrier.HandleBarrier(linkedOwner, barrierAttacker, pDamageInfo.flDamage, pDamageInfo.flDamage, pPlayer);
     }
 
     string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
