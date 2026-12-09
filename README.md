@@ -30,7 +30,7 @@
 
    - Type "/settings" or "/options" to show CARPG Plugin options such as HUD customisation and Minion Glow Color.
 
-   - Type "/adminlist" to show Admin/Debug menu list to add or remove players to the list.
+   - Type "/adminlist" or "/admins" to add or remove connected players from the CARPG admin list until the plugin reloads Using server admins.txt in svencoop folder is prefered!
 
    - Type "/debug" to show the Debug menu, used for testing.
 
@@ -55,7 +55,7 @@
 
    - After earning enough XP, your Prestige will increase by 1 and you will be granted +1 skillpoint permanently.
 
-   - Max Prestige is 9999.
+   - Max Prestige has a VERY large limit.
 
    - A single Prestige requires 50 levels worth of XP.
 
