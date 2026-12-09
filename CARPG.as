@@ -130,7 +130,6 @@ void PluginReset() // Used to force a full reload.
 {
     //RemoveHooks(); // Remove Hooks.
     LoadCARPGMapSettings();
-    LoadAdminList();
     ClearMinions(); // Clear all minion data.
     ResetData(); // Clear all dictionaries.
     RegisterHooks(); // Re-register Hooks.
@@ -980,7 +979,7 @@ HookReturnCode ClientSay(SayParameters@ pParams)
             return HOOK_HANDLED;
         }
 
-        if(command == "/adminlist" && args.ArgC() == 1)
+        if((command == "/adminlist" || command == "/admins") && args.ArgC() == 1)
         {
             Menu::ShowAdminListMenu(pPlayer);
             pParams.ShouldHide = true;
@@ -1245,8 +1244,7 @@ HookReturnCode ClientSay(SayParameters@ pParams)
         // DEBUG command (no arguments, admin only).
         else if(command == "/debug" && args.ArgC() == 1)
         {
-            string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-            if(IsAdmin(steamID))
+            if(IsAdmin(pPlayer))
             {
                 Menu::ShowDebugMenu(pPlayer);
                 pParams.ShouldHide = true;
