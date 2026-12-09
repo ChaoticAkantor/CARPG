@@ -106,14 +106,14 @@ float GetCARPGHUDPositionY(int hudType, int position)
 // Max level and XP multiplier.
 int g_iMaxLevel = 50; // Max player level, skill points are given per level, increasing this will increase skill points available.
 int g_iScoreToXP = 1; // Amount of XP each score point is worth, 1 = 1 score is 1 XP.
-int g_iXPPerScorePerMaxedClass = 1; // Extra XP per score for each class at the level cap.
-int g_iXPPerScorePerRank = 1; // Extra XP per score for each rank level (fractions are truncated after multiplying by rank).
-int g_iMaxRankXPBonus = 50; // Maximum possible bonus that can be gained from ranks. Negative = no cap.
-int g_iMaxRebirthRank = 2147483647; // Upper Rank limit.
+int g_iXPPerScorePerMaxedClass = 1; // XP bonus awarded for each maxed class.
+int g_iXPPerScorePerRank = 1; // XP bonus for each prestige level gained.
+int g_iMaxRankXPBonus = 30; // Maximum possible XP bonus that can be gained from prestiges. Negative = no cap.
+int g_iMaxRebirthRank = 2147483647; // Max prestige limit.
 int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
-int g_iClassXPBase = 20; // Base XP needed for a class's first level up.
-float g_flClassXPMult = 1.15f; // Multiply XP needed by this factor for each level.
-int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every rank up (flat); equals the total XP to level a class from 1 to max level.
+int g_iClassXPBase = 25; // Base XP needed for a class's first level up.
+float g_flClassXPMult = 1.05f; // Multiply XP needed by this factor for each level.
+int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every prestige, currently never increases.
 int g_iXPLimitPerInstance = 250; // Maximum XP that can be gained per single instance, to prevent excessive XP gain from map score triggers.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)

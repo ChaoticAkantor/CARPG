@@ -99,13 +99,10 @@ const float SKILL_ARTILLERY_INCIDIARYDAMAGE = 0.10f; // % Incendiary damage per 
 
 // Rank system settings.
 bool g_bSkillDiminishingReturns = true; // Skill levels above a skill's base level give diminishing returns. If false, they scale linearly.
-float g_flSkillDiminishingReturnsFactor = 0.9f; // Default diminishing returns factor, unless overridden with a manual value.
-float g_flSkillDiminishingReturnsFactorMinionPoint = 0.5f; // Diminishing returns factor specifically for minion skills.
-float g_flSkillDiminishingReturnsFactorMinionScaling = 0.9f; // Diminishing returns factor specifically for minion scaling skills.
-float g_flSkillDiminishingReturnsFactorHPAP = 0.9f; // Diminishing returns factor specifically for HP/AP skills.
-float g_flSkillDiminishingReturnsFactorConversion = 0.6f; // Diminishing returns factor specifically for conmversion skills.
-float g_flSkillDiminishingReturnsFactorCooldown = 0.6f; // Diminishing returns factor specifically for cooldown skills.
-float g_flSkillDiminishingReturnsMinimum = 0.10f; // Minimum percent return for diminishing returns to cap at, will not go lower than this.
+float g_flSkillDiminishingReturnsFactorLow = 0.90f; // Low diminishing returns for every extra point spent.
+float g_flSkillDiminishingReturnsFactorMedium = 0.80f; // Medium diminishing returns for every extra point spent.
+float g_flSkillDiminishingReturnsFactorHigh = 0.70f; // High diminishing returns factor for every extra point spent.
+float g_flSkillDiminishingReturnsMinimum = 0.10f; // Strength per point spent minimum.
 
 bool g_bLimitMaxRank = false; // If true, rank is capped at g_iHardLimitMaxRank. Normally rank is effectively unlimited.
 int g_iHardLimitMaxRank = 10; // Max rank when g_bLimitMaxRank is enabled.
@@ -278,98 +275,98 @@ void InitializeSkillDefinitions()
     g_SkillDefs.resize(int(SkillID::SKILL_MAX_COUNT));
 
     // Basic skills. Def, name, description, max level (before diminishing returns), strength (for display), unit of measurement (for display) diminishing return rate.
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_MAXHP)] = SkillDefinition("Max Health", "Increases Max Health.", 10, int(SKILL_BASIC_MAXHP * 100.0f), "%", g_flSkillDiminishingReturnsFactorHPAP);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_MAXAP)] = SkillDefinition("Max Armor", "Increases Max Armor.", 10, int(SKILL_BASIC_MAXAP * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_REGENHP)] = SkillDefinition("Health Regen", "Increases % HP/s regeneration.", 10, SKILL_BASIC_REGENHP * 100.0f, "% HP/s", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_REGENAP)] = SkillDefinition("Armor Regen", "Increases % AP/s regeneration.", 10, SKILL_BASIC_REGENAP * 100.0f, "% AP/s", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_ABILITYRECHARGE)] = SkillDefinition("Ability Recharge", "Increases ability recharge rate.", 10, SKILL_BASIC_ABILITYRECHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_AMMOREGEN)] = SkillDefinition("Ammo Resupply", "Increases max ammo resupplied. Resupplies a percentage of all max ammo every 30s. Explosives recovered at 50% of total amount.", 10, SKILL_BASIC_AMMOREGEN * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_LIFESTEAL)] = SkillDefinition("Lifesteal", "Increases lifesteal. Adds lifesteal effect to attacks.", 10, SKILL_BASIC_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_ARMORSTEAL)] = SkillDefinition("Armorsteal", "Increases armorsteal. Adds armor steal effect to attacks.", 10, SKILL_BASIC_ARMORSTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_HPCONVERSION)] = SkillDefinition("Convert HP -> AP", "Converts Max HP to Max AP.", 10, SKILL_BASIC_HPCONVERSION * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
-    @g_SkillDefs[int(SkillID::SKILL_BASIC_MEDKITCAPACITY)] = SkillDefinition("Medkit Capacity", "Increases medkit capacity.", 10, SKILL_BASIC_MEDKITCAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_MAXHP)] = SkillDefinition("Max Health", "Increases Max Health.", 10, int(SKILL_BASIC_MAXHP * 100.0f), "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_MAXAP)] = SkillDefinition("Max Armor", "Increases Max Armor.", 10, int(SKILL_BASIC_MAXAP * 100.0f), "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_REGENHP)] = SkillDefinition("Health Regen", "Increases % HP/s regeneration.", 10, SKILL_BASIC_REGENHP * 100.0f, "% HP/s", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_REGENAP)] = SkillDefinition("Armor Regen", "Increases % AP/s regeneration.", 10, SKILL_BASIC_REGENAP * 100.0f, "% AP/s", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_ABILITYRECHARGE)] = SkillDefinition("Ability Recharge", "Increases ability recharge rate.", 10, SKILL_BASIC_ABILITYRECHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_AMMOREGEN)] = SkillDefinition("Ammo Resupply", "Increases max ammo resupplied. Resupplies a percentage of all max ammo every 30s. Explosives recovered at 50% of total amount.", 10, SKILL_BASIC_AMMOREGEN * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_LIFESTEAL)] = SkillDefinition("Lifesteal", "Increases lifesteal. Adds lifesteal effect to attacks.", 10, SKILL_BASIC_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_ARMORSTEAL)] = SkillDefinition("Armorsteal", "Increases armorsteal. Adds armor steal effect to attacks.", 10, SKILL_BASIC_ARMORSTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_HPCONVERSION)] = SkillDefinition("Convert HP -> AP", "Converts Max HP to Max AP.", 10, SKILL_BASIC_HPCONVERSION * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_BASIC_MEDKITCAPACITY)] = SkillDefinition("Medkit Capacity", "Increases medkit capacity.", 10, SKILL_BASIC_MEDKITCAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Minion Class exclusive.
-    @g_SkillDefs[int(SkillID::SKILL_MINION_POINT)] = SkillDefinition("Minion: Max Reserve", "Increases max reserve.", 5, SKILL_MINION_POINT * 100.0f, "%", g_flSkillDiminishingReturnsFactorMinionPoint);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_HP)] = SkillDefinition("Minion: Max HP", "Increases minion HP.", 5, int(SKILL_MINION_HP * 100.0f), "%", g_flSkillDiminishingReturnsFactorMinionScaling);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_REGEN)] = SkillDefinition("Minion: HP Regen", "Increases % HP/s regeneration for minions.", 5, SKILL_MINION_REGEN * 100.0f, "% HP/s", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_DAMAGE)] = SkillDefinition("Minion: Damage", "Increases minion damage.", 5, SKILL_MINION_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorMinionScaling);
-    @g_SkillDefs[int(SkillID::SKILL_MINION_LIFESTEAL)] = SkillDefinition("Minion: Lifesteal", "Increases minion lifesteal to team. Adds lifesteal effect to minions, heals minions and players.", 5, SKILL_MINION_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_POINT)] = SkillDefinition("Minion: Max Reserve", "Increases max reserve.", 5, SKILL_MINION_POINT * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_HP)] = SkillDefinition("Minion: Max HP", "Increases minion HP.", 5, int(SKILL_MINION_HP * 100.0f), "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_REGEN)] = SkillDefinition("Minion: HP Regen", "Increases % HP/s regeneration for minions.", 5, SKILL_MINION_REGEN * 100.0f, "% HP/s", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_DAMAGE)] = SkillDefinition("Minion: Damage", "Increases minion damage.", 5, SKILL_MINION_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MINION_LIFESTEAL)] = SkillDefinition("Minion: Lifesteal", "Increases minion lifesteal to team. Adds lifesteal effect to minions, heals minions and players.", 5, SKILL_MINION_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Medic.
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALPERCENT)] = SkillDefinition("Heal: Healing", "Increases healing from ability.", 5, SKILL_MEDIC_HEALPERCENT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALREGEN)] = SkillDefinition("Heal: Regeneration", "Increases % HP/s regeneration for 10s. Adds regenerative effect to heal ability. Can heal NPC's.", 5, SKILL_MEDIC_HEALREGEN, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_POISON)] = SkillDefinition("Heal: Acid", "Increases acid damage. Adds acid effect to heal ability for enemies in radius.", 5, SKILL_MEDIC_POISON * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_REVIVE)] = SkillDefinition("Heal: Revive", "Reduces revive cooldown. Adds revive effect to heal ability. Can also be used whilst dead.", 5, SKILL_MEDIC_REVIVE, "s", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALAP)] = SkillDefinition("Heal: AP Restore", "Increases AP restored from ability heal.", 5, SKILL_MEDIC_HEALAP, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_MEDIC_OVERHEAL)] = SkillDefinition("Heal: Overheal", "Increases overheal per level. Adds overhealing up to a percentage of the target's Max HP.", 5, SKILL_MEDIC_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALPERCENT)] = SkillDefinition("Heal: Healing", "Increases healing from ability.", 5, SKILL_MEDIC_HEALPERCENT * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALREGEN)] = SkillDefinition("Heal: Regeneration", "Increases % HP/s regeneration for 10s. Adds regenerative effect to heal ability. Can heal NPC's.", 5, SKILL_MEDIC_HEALREGEN, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_POISON)] = SkillDefinition("Heal: Acid", "Increases acid damage. Adds acid effect to heal ability for enemies in radius.", 5, SKILL_MEDIC_POISON * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_REVIVE)] = SkillDefinition("Heal: Revive", "Reduces revive cooldown. Adds revive effect to heal ability. Can also be used whilst dead.", 5, SKILL_MEDIC_REVIVE, "s", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_HEALAP)] = SkillDefinition("Heal: AP Restore", "Increases AP restored from ability heal.", 5, SKILL_MEDIC_HEALAP, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_MEDIC_OVERHEAL)] = SkillDefinition("Heal: Overheal", "Increases overheal per level. Adds overhealing up to a percentage of the target's Max HP.", 5, SKILL_MEDIC_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorMedium);
 
     // Vampire.
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_LIFESTEAL)] = SkillDefinition("Bloodlust: Lifesteal", "Increases lifesteal from all sources.", 5, SKILL_VAMPIRE_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEABILITYCHARGE)] = SkillDefinition("Bloodlust: Damage Ability Charge", "Increases the amount of ability charge returned when dealing damage.", 5, SKILL_VAMPIRE_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION)] = SkillDefinition("Vampire: Damage Reduction", "Increases damage reduction per 10% missing HP. Adds stacking damage reduction based on missing HP (max of 80%). Does not require bloodlust to be active.", 5, SKILL_VAMPIRE_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_OVERHEAL)] = SkillDefinition("Vampire: Lifesteal Overheal", "Increases overheal per level. Adds lifesteal-only overhealing up to a percentage of Max HP.", 5, SKILL_VAMPIRE_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_APCONVERSION)] = SkillDefinition("Bloodlust: Convert AP -> HP", "Converts Max AP to Max HP.", 5, SKILL_VAMPIRE_APCONVERSION * 100.0f, "%", g_flSkillDiminishingReturnsFactorConversion);
-    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DURATION)] = SkillDefinition("Bloodlust: Duration", "Increases bloodlust duration.", 5, SKILL_VAMPIRE_DURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_LIFESTEAL)] = SkillDefinition("Bloodlust: Lifesteal", "Increases lifesteal from all sources.", 5, SKILL_VAMPIRE_LIFESTEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEABILITYCHARGE)] = SkillDefinition("Bloodlust: Damage Ability Charge", "Increases the amount of ability charge returned when dealing damage.", 5, SKILL_VAMPIRE_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION)] = SkillDefinition("Vampire: Damage Reduction", "Increases damage reduction per 10% missing HP. Adds stacking damage reduction based on missing HP (max of 80%). Does not require bloodlust to be active.", 5, SKILL_VAMPIRE_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_OVERHEAL)] = SkillDefinition("Vampire: Lifesteal Overheal", "Increases overheal per level. Adds lifesteal-only overhealing up to a percentage of Max HP.", 5, SKILL_VAMPIRE_OVERHEAL * 100.0f, "%", g_flSkillDiminishingReturnsFactorMedium);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_APCONVERSION)] = SkillDefinition("Bloodlust: Convert AP -> HP", "Converts Max AP to Max HP.", 5, SKILL_VAMPIRE_APCONVERSION * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_VAMPIRE_DURATION)] = SkillDefinition("Bloodlust: Duration", "Increases bloodlust duration.", 5, SKILL_VAMPIRE_DURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Engineer.
-    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYDAMAGE)] = SkillDefinition("Sentry: Damage", "Increases sentry damage.", 5, SKILL_ENGINEER_SENTRYDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYSPEED)] = SkillDefinition("Sentry: Speed", "Increases sentry fire rate and turn speed.", 5, SKILL_ENGINEER_SENTRYSPEED * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_MINIHEALAURA)] = SkillDefinition("Sentry: Heal Aura", "Increases HP/s. Adds a healing aura to the sentry that restores a percentage of HP each pulse.", 5, SKILL_ENGINEER_MINIHEALAURA * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_ROCKETS)] = SkillDefinition("Sentry: Rockets", "Reduces rocket cooldown. Adds rockets that the sentry can fire at targets to deal significant damage.", 5, SKILL_ENGINEER_ROCKETS * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYDURATION)] = SkillDefinition("Sentry: Duration", "Increases sentry duration.", 5, SKILL_ENGINEER_SENTRYDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYDAMAGE)] = SkillDefinition("Sentry: Damage", "Increases sentry damage.", 5, SKILL_ENGINEER_SENTRYDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYSPEED)] = SkillDefinition("Sentry: Speed", "Increases sentry fire rate and turn speed.", 5, SKILL_ENGINEER_SENTRYSPEED * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_MINIHEALAURA)] = SkillDefinition("Sentry: Heal Aura", "Increases HP/s. Adds a healing aura to the sentry that restores a percentage of HP each pulse.", 5, SKILL_ENGINEER_MINIHEALAURA * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_ROCKETS)] = SkillDefinition("Sentry: Rockets", "Reduces rocket cooldown. Adds rockets that the sentry can fire at targets to deal significant damage.", 5, SKILL_ENGINEER_ROCKETS * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ENGINEER_SENTRYDURATION)] = SkillDefinition("Sentry: Duration", "Increases sentry duration.", 5, SKILL_ENGINEER_SENTRYDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Robomancer.
-    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION)] = SkillDefinition("Robo: Damage Reduction", "Increases your damage reduction per living robot, up to 90%. Does not protect your minions.", 5, SKILL_ROBOMANCER_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_FABRICATIONSTRENGTH)] = SkillDefinition("Robo: Fabrication Strength", "Increases restore power for Fabricated items.", 5, SKILL_ROBOMANCER_FABRICATIONSTRENGTH * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION)] = SkillDefinition("Robo: Damage Reduction", "Increases your damage reduction per living robot, up to 90%. Does not protect your minions.", 5, SKILL_ROBOMANCER_DAMAGEREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ROBOMANCER_FABRICATIONSTRENGTH)] = SkillDefinition("Robo: Fabrication Strength", "Increases restore power for Fabricated items.", 5, SKILL_ROBOMANCER_FABRICATIONSTRENGTH * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Xenomancer.
-    @g_SkillDefs[int(SkillID::SKILL_XENOMANCER_EVOLUTION)] = SkillDefinition("Xeno: Evolution", "Evolves minions into a new form, increasing Xeno minion HP and damage per level, but reduces max reserve!", 5, SKILL_XENOMANCER_EVOLUTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_XENOMANCER_EVOLUTION)] = SkillDefinition("Xeno: Evolution", "Evolves minions into a new form, increasing Xeno minion HP and damage per level, but reduces max reserve!", 5, SKILL_XENOMANCER_EVOLUTION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Necromancer.
-    @g_SkillDefs[int(SkillID::SKILL_NECROMANCER_RATS)] = SkillDefinition("Necro: Zombie Rats Cooldown", "Decreases Zombie Rat cooldown. Adds Zombie Rats that burst from active minions.", 5, SKILL_NECROMANCER_RATS * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
-    @g_SkillDefs[int(SkillID::SKILL_NECROMANCER_MIASMA)] = SkillDefinition("Necro: Miasma", "Increases miasma damage. Adds a damaging Miasma Aura to active minions.", 5, SKILL_NECROMANCER_MIASMA * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_NECROMANCER_RATS)] = SkillDefinition("Necro: Zombie Rats Cooldown", "Decreases Zombie Rat cooldown. Adds Zombie Rats that burst from active minions.", 5, SKILL_NECROMANCER_RATS * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
+    @g_SkillDefs[int(SkillID::SKILL_NECROMANCER_MIASMA)] = SkillDefinition("Necro: Miasma", "Increases miasma damage. Adds a damaging Miasma Aura to active minions.", 5, SKILL_NECROMANCER_MIASMA * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Frostguard.
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_SHIELDHP)] = SkillDefinition("Iceshield: Shield HP", "Increases shield HP.", 5, SKILL_FROSTGUARD_SHIELDHP * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_DAMAGEREFLECT)] = SkillDefinition("Iceshield: Damage Reflect", "Increases shield damage reflect. Adds damage reflection to enemies that damage the shield.", 5, SKILL_FROSTGUARD_DAMAGEREFLECT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_ACTIVERECHARGE)] = SkillDefinition("Iceshield: Active Recharge", "Increases shield recharge. Adds shield recharge whilst shield is active.", 5, SKILL_FROSTGUARD_ACTIVERECHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_HPABSORB)] = SkillDefinition("Iceshield: HP Absorb", "Increases shield HP absorb. Adds damage dealt to shield transferred to your HP.", 5, SKILL_FROSTGUARD_HPABSORB * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_TEAMLINK)] = SkillDefinition("Iceshield: DR & Team Shield", "Each hit adds shield damage reduction (maximum 90%). Shares your shield with nearby players. Reduction is lost when the shield shatters.", 5, SKILL_FROSTGUARD_TEAMLINK * 100.0f, "% per hit", 1.0f);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_SHIELDHP)] = SkillDefinition("Iceshield: Shield HP", "Increases shield HP.", 5, SKILL_FROSTGUARD_SHIELDHP * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_DAMAGEREFLECT)] = SkillDefinition("Iceshield: Damage Reflect", "Increases shield damage reflect. Adds damage reflection to enemies that damage the shield.", 5, SKILL_FROSTGUARD_DAMAGEREFLECT * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_ACTIVERECHARGE)] = SkillDefinition("Iceshield: Active Recharge", "Increases shield recharge. Adds shield recharge whilst shield is active.", 5, SKILL_FROSTGUARD_ACTIVERECHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorMedium);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_HPABSORB)] = SkillDefinition("Iceshield: HP Absorb", "Increases shield HP absorb. Adds damage dealt to shield transferred to your HP.", 5, SKILL_FROSTGUARD_HPABSORB * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FROSTGUARD_TEAMLINK)] = SkillDefinition("Iceshield: DR & Team Shield", "Each hit adds shield damage reduction (maximum 90%). Shares your shield with nearby players. Reduction is lost when the shield shatters.", 5, SKILL_FROSTGUARD_TEAMLINK * 100.0f, "% per hit", g_flSkillDiminishingReturnsFactorLow);
 
     // Shocktrooper.
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_CAPACITY)] = SkillDefinition("Shockroach: Capacity", "Increases shockrifle capacity.", 5, SKILL_SHOCK_CAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGE)] = SkillDefinition("Shockroach: Damage", "Increases shockrifle damage.", 5, SKILL_SHOCK_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shocktrooper: Damage Ability Charge", "Increases the amount of ability charge returned when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_LIGHTNING)] = SkillDefinition("Shockroach: Lightning Strike", "Increases lightning strike damage. Adds lightning strikes to Shockroach attack hits.", 5, SKILL_SHOCK_LIGHTNING * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Reduces orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorCooldown);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_CAPACITY)] = SkillDefinition("Shockroach: Capacity", "Increases shockrifle capacity.", 5, SKILL_SHOCK_CAPACITY * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGE)] = SkillDefinition("Shockroach: Damage", "Increases shockrifle damage.", 5, SKILL_SHOCK_DAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DAMAGEABILITYCHARGE)] = SkillDefinition("Shocktrooper: Damage Ability Charge", "Increases the amount of ability charge returned when dealing damage.", 5, SKILL_SHOCK_DAMAGEABILITYCHARGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_LIGHTNING)] = SkillDefinition("Shockroach: Lightning Strike", "Increases lightning strike damage. Adds lightning strikes to Shockroach attack hits.", 5, SKILL_SHOCK_LIGHTNING * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SHOCK_DISPLACER)] = SkillDefinition("Shockroach: Displacer Orb Cooldown", "Reduces orb cooldown. Use the skill again whilst active to fire a devastating portal orb.", 5, SKILL_SHOCK_DISPLACER * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
 
     // Cloaker.
-    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKDAMAGE)] = SkillDefinition("Cloak: Damage Multiplier", "Increases cloak damage multiplier. Adds extra damage while cloaked. Dealing damage drains charge based on dealt damage.", 5, SKILL_CLOAKER_CLOAKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKNOVADAMAGE)] = SkillDefinition("Cloak: Nova Damage", "Increases nova damage. Adds a damaging Nova to the cloak when deactivating it.", 5, SKILL_CLOAKER_CLOAKNOVADAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKDURATION)] = SkillDefinition("Cloak: Duration", "Increases cloak duration.", 5, SKILL_CLOAKER_CLOAKDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_DRAINREDUCTION)] = SkillDefinition("Cloak: Drain Reduction", "Reduces cloak drain over time.", 5, SKILL_CLOAKER_DRAINREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_SPEED)] = SkillDefinition("Cloak: Speed Boost", "Increases speed whilst cloaked. Adds speed boost whilst cloaked.", 5, SKILL_CLOAKER_SPEED * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKDAMAGE)] = SkillDefinition("Cloak: Damage Multiplier", "Increases cloak damage multiplier. Adds extra damage while cloaked. Dealing damage drains charge based on dealt damage.", 5, SKILL_CLOAKER_CLOAKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKNOVADAMAGE)] = SkillDefinition("Cloak: Nova Damage", "Increases nova damage. Adds a damaging Nova to the cloak when deactivating it.", 5, SKILL_CLOAKER_CLOAKNOVADAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_CLOAKDURATION)] = SkillDefinition("Cloak: Duration", "Increases cloak duration.", 5, SKILL_CLOAKER_CLOAKDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_DRAINREDUCTION)] = SkillDefinition("Cloak: Drain Reduction", "Reduces cloak drain over time.", 5, SKILL_CLOAKER_DRAINREDUCTION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_CLOAKER_SPEED)] = SkillDefinition("Cloak: Speed Boost", "Increases speed whilst cloaked. Adds speed boost whilst cloaked.", 5, SKILL_CLOAKER_SPEED * 100.0f, "%", g_flSkillDiminishingReturnsFactorHigh);
 
     // Firebug.
-    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_AMMOPOOL)] = SkillDefinition("Dragons Breath: Ammo", "Increases Dragon's Breath ammo pool maximum.", 5, SKILL_FIREBUG_AMMOPOOL * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_EXPLOSIVEDAMAGE)] = SkillDefinition("Dragons Breath: Area Damage", "Increases area damage of Dragon's Breath.", 5, SKILL_FIREBUG_EXPLOSIVEDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_FIREDAMAGE)] = SkillDefinition("Dragons Breath: Fire Damage", "Increases weapon damage as fire, per tick. Adds fire damage over time to Dragon's Breath.", 5, SKILL_FIREBUG_FIREDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_FIREDURATION)] = SkillDefinition("Dragons Breath: Fire Duration", "Increases Dragon's Breath fire duration.", 5, SKILL_FIREBUG_FIREDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_AMMOPOOL)] = SkillDefinition("Dragons Breath: Ammo", "Increases Dragon's Breath ammo pool maximum.", 5, SKILL_FIREBUG_AMMOPOOL * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_EXPLOSIVEDAMAGE)] = SkillDefinition("Dragons Breath: Area Damage", "Increases area damage of Dragon's Breath.", 5, SKILL_FIREBUG_EXPLOSIVEDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_FIREDAMAGE)] = SkillDefinition("Dragons Breath: Fire Damage", "Increases weapon damage as fire, per tick. Adds fire damage over time to Dragon's Breath.", 5, SKILL_FIREBUG_FIREDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_FIREBUG_FIREDURATION)] = SkillDefinition("Dragons Breath: Fire Duration", "Increases Dragon's Breath fire duration.", 5, SKILL_FIREBUG_FIREDURATION * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Swarmer.
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKDAMAGE)] = SkillDefinition("Snarks: Damage", "Increases snark damage.", 5, SKILL_SWARMER_SNARKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCOUNT)] = SkillDefinition("Snarks: Swarm Size", "Increases swarm size.", 5, SKILL_SWARMER_SNARKCOUNT * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCHARGES)] = SkillDefinition("Snarks: Max Ability Charges", "Increases the number of maximum ability charges.", 5, SKILL_SWARMER_SNARKCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKGROWTH)] = SkillDefinition("Snarks: Snark Growth", "Increases snark damage & health, but reduces swarm size per level.", 5, int(SKILL_SWARMER_SNARKGROWTH * 100.0f), "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKDAMAGE)] = SkillDefinition("Snarks: Damage", "Increases snark damage.", 5, SKILL_SWARMER_SNARKDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCOUNT)] = SkillDefinition("Snarks: Swarm Size", "Increases swarm size.", 5, SKILL_SWARMER_SNARKCOUNT * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKCHARGES)] = SkillDefinition("Snarks: Max Ability Charges", "Increases the number of maximum ability charges.", 5, SKILL_SWARMER_SNARKCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_SWARMER_SNARKGROWTH)] = SkillDefinition("Snarks: Snark Growth", "Increases snark damage & health, but reduces swarm size per level.", 5, int(SKILL_SWARMER_SNARKGROWTH * 100.0f), "%", g_flSkillDiminishingReturnsFactorLow);
 
     // Artillery.
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARDAMAGE)] = SkillDefinition("Mortar: Damage", "Increases mortar damage.", 5, SKILL_ARTILLERY_MORTARDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARRADIUS)] = SkillDefinition("Mortar: Radius", "Increases mortar and cluster radius.", 5, SKILL_ARTILLERY_MORTARRADIUS * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTER)] = SkillDefinition("Mortar: Clusters", "Increases amount of clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTER * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE)] = SkillDefinition("Mortar: Cluster Damage", "Increases the damage of mortar clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTERDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCHARGES)] = SkillDefinition("Mortar: Charges", "Increases the number of maximum mortar ability charges.", 5, SKILL_ARTILLERY_MORTARCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
-    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE)] = SkillDefinition("Mortar: Incendiary Damage", "Adds fire damage over time to mortar and cluster hits. Increases fire damage per tick. Burns for 10s.", 5, SKILL_ARTILLERY_INCIDIARYDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactor);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARDAMAGE)] = SkillDefinition("Mortar: Damage", "Increases mortar damage.", 5, SKILL_ARTILLERY_MORTARDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARRADIUS)] = SkillDefinition("Mortar: Radius", "Increases mortar and cluster radius.", 5, SKILL_ARTILLERY_MORTARRADIUS * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTER)] = SkillDefinition("Mortar: Clusters", "Increases amount of clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTER * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCLUSTERDAMAGE)] = SkillDefinition("Mortar: Cluster Damage", "Increases the damage of mortar clusters.", 5, SKILL_ARTILLERY_MORTARCLUSTERDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_MORTARCHARGES)] = SkillDefinition("Mortar: Charges", "Increases the number of maximum mortar ability charges.", 5, SKILL_ARTILLERY_MORTARCHARGES * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
+    @g_SkillDefs[int(SkillID::SKILL_ARTILLERY_INCIDIARYDAMAGE)] = SkillDefinition("Mortar: Incendiary Damage", "Adds fire damage over time to mortar and cluster hits. Increases fire damage per tick. Burns for 10s.", 5, SKILL_ARTILLERY_INCIDIARYDAMAGE * 100.0f, "%", g_flSkillDiminishingReturnsFactorLow);
 }
 
 // Returns the standard skill IDs (shared across all classes).

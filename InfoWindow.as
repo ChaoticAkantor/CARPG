@@ -76,7 +76,7 @@ void ShowInfo(CBasePlayer@ pPlayer)
         string szDesc = "[XP]\n"
         + "Gain score to earn XP and increase your Class Level, awarding you with skillpoints and also contributing towards your next Prestige.\n\n"
                 + "[Prestige]\n"
-                + "Each prestige level grants skillpoints to every class and increases the XP you earn per score.\n\n"
+                + "Each prestige level grants skillpoints to every class and increases the XP you earn per score, for a limited number of prestige levels.\n\n"
         + "[Skills]\n"
         + "Type 'skills' to spend skillpoints. Skills have no level cap, but gain diminishing returns after their base level.\n\n"
 
