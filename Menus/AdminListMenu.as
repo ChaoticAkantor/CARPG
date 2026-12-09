@@ -12,15 +12,14 @@ namespace Menu
             if(pPlayer is null)
                 return;
 
-            string actorSteamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-            if(!IsAdmin(actorSteamID))
+            if(!IsAdmin(pPlayer))
             {
-                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only listed admins can manage the admin list.\n");
+                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only admins can manage the admin list.\n");
                 return;
             }
 
             CTextMenu@ newMenu = CreateMenu();
-            newMenu.SetTitle("=== CARPG Admin List ===\nSelect a connected player to add or remove.\n");
+            newMenu.SetTitle("=== CARPG Admin List ===\nChanges last until the plugin reloads.\n");
             for(int i = 1; i <= g_Engine.maxClients; ++i)
             {
                 CBasePlayer@ candidate = g_PlayerFuncs.FindPlayerByIndex(i);
@@ -31,7 +30,7 @@ namespace Menu
                 if(steamID.IsEmpty())
                     continue;
 
-                string action = IsAdmin(steamID) ? "Remove" : "Add";
+                string action = IsListedAdmin(steamID) ? "Remove" : (IsAdmin(candidate) ? "Server admin" : "Add");
                 newMenu.AddItem(action + ": " + string(candidate.pev.netname) + " (" + steamID + ")", any(i));
             }
 
@@ -55,10 +54,9 @@ namespace Menu
             if(item is null || pPlayer is null)
                 return;
 
-            string actorSteamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-            if(!IsAdmin(actorSteamID))
+            if(!IsAdmin(pPlayer))
             {
-                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only listed admins can manage the admin list.\n");
+                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only admins can manage the admin list.\n");
                 return;
             }
 
@@ -73,23 +71,29 @@ namespace Menu
             }
 
             string targetSteamID = g_EngineFuncs.GetPlayerAuthId(target.edict());
-            if(IsAdmin(targetSteamID))
+            if(IsListedAdmin(targetSteamID))
             {
                 if(g_AdminList.length() <= 1)
                 {
-                    g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: The last admin cannot be removed.\n");
+                    g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: The last CARPG-listed admin cannot be removed.\n");
                 }
                 else if(RemoveAdmin(targetSteamID))
                 {
-                    g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Removed " + targetSteamID + " from the admin list.\n");
+                    g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Removed " + targetSteamID + " from the CARPG admin list.\n");
+                    if(IsAdmin(target))
+                        g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: This player still has Sven Co-op admin access.\n");
                 }
+            }
+            else if(IsAdmin(target))
+            {
+                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Sven Co-op admins must be managed through the server admin list.\n");
             }
             else if(AddAdmin(targetSteamID))
             {
-                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Added " + targetSteamID + " to the admin list.\n");
+                g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Added " + targetSteamID + " to the CARPG admin list until the plugin reloads.\n");
             }
 
-            if(IsAdmin(actorSteamID))
+            if(IsAdmin(pPlayer))
                 Show(pPlayer);
         }
     }
@@ -102,9 +106,9 @@ namespace Menu
             return;
 
         string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-        if(!IsAdmin(steamID))
+        if(!IsAdmin(pPlayer))
         {
-            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only listed admins can manage the admin list.\n");
+            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only admins can manage the admin list.\n");
             return;
         }
 
