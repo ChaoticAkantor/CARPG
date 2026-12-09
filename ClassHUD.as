@@ -53,7 +53,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
         params.effect = 0; // 0: Fade in/out, 1: Credits, 2: Scan Out.
         params.fadeinTime = 0;
         params.fadeoutTime = 0;
-        params.holdTime = g_flClassResourceHUDInterval * 5.0f; // How long message displays.
+        params.holdTime = g_flClassResourceHUDInterval * 10.0f; // How long message displays.
         params.fxTime = 0.0; // Effect time (scan effect only).
 
         // Primary Colour.

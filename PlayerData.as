@@ -114,6 +114,7 @@ int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
 int g_iClassXPBase = 20; // Base XP needed for a class's first level up.
 float g_flClassXPMult = 1.15f; // Multiply XP needed by this factor for each level.
 int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every rank up (flat); equals the total XP to level a class from 1 to max level.
+int g_iXPLimitPerInstance = 250; // Maximum XP that can be gained per single instance, to prevent excessive XP gain from map score triggers.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)
 {
@@ -1164,6 +1165,9 @@ class PlayerData
             if(scoreDiff > 0)
             {
                 int xpAward = scoreDiff * GetCurrentXPMultiplier();
+                if(xpAward > g_iXPLimitPerInstance)
+                    xpAward = g_iXPLimitPerInstance; // Cap the XP award to the maximum per instance, to avoid map exploits.
+
                 m_iScore += xpAward;
                 
                 // Share XP with all players.
@@ -1458,7 +1462,7 @@ class PlayerData
         RPGHudParams.a1 = 255;
         RPGHudParams.fadeinTime = 0;
         RPGHudParams.fadeoutTime = 0;
-        RPGHudParams.holdTime = g_flPlayerHUDInterval * 5.0f;
+        RPGHudParams.holdTime = g_flPlayerHUDInterval * 10.0f;
         
         string RPGHudText = "";
         RPGHudText += "" + GetClassName(m_CurrentClass) + "\n"; // Class.
