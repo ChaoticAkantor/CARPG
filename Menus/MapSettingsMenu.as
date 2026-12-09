@@ -12,8 +12,7 @@ namespace Menu
             if(pPlayer is null)
                 return;
 
-            string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-            if(!IsAdmin(steamID))
+            if(!IsAdmin(pPlayer))
             {
                 g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only configured admins can change map settings.\n");
                 return;
@@ -46,8 +45,7 @@ namespace Menu
             if(item is null || pPlayer is null)
                 return;
 
-            string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-            if(!IsAdmin(steamID))
+            if(!IsAdmin(pPlayer))
             {
                 g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only configured admins can change map settings.\n");
                 return;
@@ -73,7 +71,7 @@ namespace Menu
             return;
 
         string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-        if(!IsAdmin(steamID))
+        if(!IsAdmin(pPlayer))
         {
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only configured admins can change map settings.\n");
             return;

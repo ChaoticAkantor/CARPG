@@ -61,7 +61,7 @@ namespace Menu
         private bool IsAuthorizedAdmin(CBasePlayer@ pAdmin)
         {
             return pAdmin !is null && pAdmin.IsConnected()
-                && IsAdmin(g_EngineFuncs.GetPlayerAuthId(pAdmin.edict()));
+                && IsAdmin(pAdmin);
         }
 
         private void PlayerPickerCallback(CTextMenu@ menu, CBasePlayer@ pAdmin, int page, const CTextMenuItem@ item)
@@ -328,7 +328,7 @@ namespace Menu
             return;
 
         string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
-        if(!IsAdmin(steamID))
+        if(!IsAdmin(pPlayer))
         {
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "Only admins can access the debug menu.\n");
             return;
