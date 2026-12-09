@@ -5,7 +5,7 @@ string strRobogruntSoundBeam = "debris/beamstart14.wav";
 // Precache strings for monsters model swaps.
 string strRobogruntModelF = "models/rgruntf.mdl"; // Friendly skin model swap for Robogrunts.
 string strHumanAssassinModelF = "models/hassassinf.mdl"; // Friendly skin model swap for Human (female) assasin.
-string strMaleAssassinModelF = "models/massassinf.mdl"; // Friendly skin model swap for Male assasin.
+string strMaleAssassinModelF = "models/massnf.mdl"; // Friendly skin model swap for Male assasin.
 string strRobogruntModelClassicShell = "models/hlclassic/shell.mdl"; // Used when Classic mode is enabled.
 string strRobogruntModelClassicShotgunShell = "models/hlclassic/shotgunshell.mdl"; // Used when Classic mode is enabled.
 
