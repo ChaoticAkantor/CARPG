@@ -111,8 +111,8 @@ int g_iXPPerScorePerRank = 1; // Extra XP per score for each rank level (fractio
 int g_iMaxRankXPBonus = 50; // Maximum possible bonus that can be gained from ranks. Negative = no cap.
 int g_iMaxRebirthRank = 2147483647; // Upper Rank limit.
 int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
-int g_iClassXPBase = 25; // Base XP needed for a class's first level up.
-float g_flClassXPMult = 1.05f; // Multiply XP needed by this factor for each level.
+int g_iClassXPBase = 20; // Base XP needed for a class's first level up.
+float g_flClassXPMult = 1.15f; // Multiply XP needed by this factor for each level.
 int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every rank up (flat); equals the total XP to level a class from 1 to max level.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)
@@ -1458,7 +1458,7 @@ class PlayerData
         RPGHudParams.a1 = 255;
         RPGHudParams.fadeinTime = 0;
         RPGHudParams.fadeoutTime = 0;
-        RPGHudParams.holdTime = g_flPlayerHUDInterval * 1.5f;
+        RPGHudParams.holdTime = g_flPlayerHUDInterval * 5.0f;
         
         string RPGHudText = "";
         RPGHudText += "" + GetClassName(m_CurrentClass) + "\n"; // Class.
