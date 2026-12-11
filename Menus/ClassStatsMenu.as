@@ -47,7 +47,7 @@ namespace Menu
                     {
                         string MedicStatsText = "=== Heal Aura: ===" + "\n"; 
                         MedicStatsText += "Healing: " + healingAura.GetScaledHealAmount() + "% HP\n";
-                        MedicStatsText += "Acid Damage: " + formatFloat(healingAura.GetPoisonDamageAmount(), "f", 0, 2) + " DMG\n";
+                        MedicStatsText += "Acid Damage: " + formatFloat(healingAura.GetPoisonDamageAmount(), "f", 0, 2) + " DMG / " + healingAura.GetPoisonInterval() + "s for " + healingAura.GetPoisonDuration() + "s\n";
                         MedicStatsText += "Radius: " + healingAura.GetHealingRadius() / 16 + "ft\n";
                         MedicStatsText += "Revive Cooldown: " + healingAura.GetReviveCooldown() + "s\n";
                         int medkitAmmoIndex = g_PlayerFuncs.GetAmmoIndex("health");
@@ -201,6 +201,8 @@ namespace Menu
                             EngineerStatsText += "Healing: " + sentry.GetScaledHealAmount() + "% HP\n";
                             EngineerStatsText += "Heal Radius: " + sentry.GetHealRadius() / 16 + "ft\n";
                             EngineerStatsText += "Sentry Damage: " + sentry.GetScaledDamage() * 100 + "%\n";
+                            if(m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_SECONDSENTRY) > 0)
+                                EngineerStatsText += "Second Sentry Damage: " + int(sentry.GetScaledDamage() * sentry.GetSecondSentryDamageScale() * 100) + "%\n";
 
                         m_pMenu.AddItem(EngineerStatsText, null);
                     }

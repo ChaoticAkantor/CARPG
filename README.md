@@ -99,6 +99,7 @@
 
 # Medic
   - Heal that restores a percentage of Max HP for allies (Players & NPC's) in a very large radius.
+  - The Acid skill damages enemies in the heal radius over 6 seconds, with a tick every 0.5 seconds by default. Skill levels increase damage per tick.
 
 
 # Vampire

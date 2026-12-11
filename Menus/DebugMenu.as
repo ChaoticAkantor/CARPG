@@ -98,6 +98,9 @@ namespace Menu
             newMenu.AddItem("Reset Level", any(3));
             newMenu.AddItem("Reset All Classes Levels", any(9));
             newMenu.AddItem("Reset Prestige", any(4));
+            newMenu.AddItem("Give 10 Medals", any(10));
+            newMenu.AddItem("Take 10 Medals", any(11));
+            newMenu.AddItem("Reset Medals", any(12));
             newMenu.AddItem("Fill Class Resource", any(5));
             newMenu.AddItem("Toggle God Mode", any(6));
             newMenu.AddItem("Choose Another Player", any(7));
@@ -205,6 +208,21 @@ namespace Menu
                 data.CalculateStats(target);
                 data.SaveToFile();
                 result = "Reset prestige to 0.";
+            }
+            else if(choice == 10)
+            {
+                data.AddMedals(10, true);
+                result = "Gave 10 medals (uncapped), now " + data.GetMedals();
+            }
+            else if(choice == 11)
+            {
+                data.RemoveMedals(10);
+                result = "Took 10 medals, now " + data.GetMedals();
+            }
+            else if(choice == 12)
+            {
+                data.ResetMedals();
+                result = "Reset medals to 0";
             }
             else if(choice == 5)
             {

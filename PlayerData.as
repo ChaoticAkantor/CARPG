@@ -1,5 +1,6 @@
 // Sounds and sprites.
 const string strLevelUpSound = "misc/secret.wav"; // Sound played on level up.
+const string strChallengeUnlockSound = "buttons/blip2.wav"; // Sound played when a challenge is unlocked.
 string strSaveFileLocation = "scripts/plugins/store/"; // Default is scripts/plugins/store/  Make sure it ends with a slash.
 
 float g_flPlayerHUDInterval = 0.1f; // How often the player HUD updates.
@@ -106,15 +107,26 @@ float GetCARPGHUDPositionY(int hudType, int position)
 // Max level and XP multiplier.
 int g_iMaxLevel = 50; // Max player level, skill points are given per level, increasing this will increase skill points available.
 int g_iScoreToXP = 1; // Amount of XP each score point is worth, 1 = 1 score is 1 XP.
-int g_iXPPerScorePerMaxedClass = 1; // XP bonus awarded for each maxed class.
-int g_iXPPerScorePerRank = 1; // XP bonus for each prestige level gained.
-int g_iMaxRankXPBonus = 30; // Maximum possible XP bonus that can be gained from prestiges. Negative = no cap.
+float g_flXPBonusPerMedal = 0.05f; // Bonus XP per held medal, 0.05 = +5% XP per medal.
 int g_iMaxRebirthRank = 2147483647; // Max prestige limit.
+
+string JoinStrings(const array<string>@ parts, const string& in separator)
+{
+    string result = "";
+    for(uint i = 0; i < parts.length(); i++)
+    {
+        if(i > 0)
+            result += separator;
+        result += parts[i];
+    }
+    return result;
+}
 int g_iSkillPointsPerRank = 1; // Skillpoints awarded per rank.
 int g_iClassXPBase = 25; // Base XP needed for a class's first level up.
-float g_flClassXPMult = 1.05f; // Multiply XP needed by this factor for each level.
+float g_flClassXPMult = 2.00f; // Multiply XP needed by this factor for each level.
 int g_iRankXPBase = GetTotalXPToMaxLevel(); // XP needed for every prestige, currently never increases.
-int g_iXPLimitPerInstance = 250; // Maximum XP that can be gained per single instance, to prevent excessive XP gain from map score triggers.
+int g_iXPLimitPerInstance = 500; // Maximum XP that can be gained from a single score change (after medal bonus), to prevent excessive XP gain from map score triggers.
+int g_iMaxMedals = 500; // Maximum number of medals that can be earned normally. Admin-given medals ignore this cap.
 
 int GetXPRequirement(int level, int baseXP, float multiplier)
 {
@@ -486,8 +498,12 @@ class PlayerData
     private dictionary m_ClassData;
     
     // Score tracking.
-    private int m_iScore = 0;
     private int m_iLastScore = 0;
+
+    // Medals and completed challenges (player-wide, not per-class).
+    private int m_iMedals = 0;
+    private array<string> m_CompletedChallenges;
+    private dictionary m_KillCounts; // Challenge kill counters keyed by challenge id.
 
     // Rebirth Rank tracking (player-wide, not per-class).
     private int m_iRebirthRank = 0;
@@ -563,26 +579,82 @@ class PlayerData
     
     // Rebirth getters.
     int GetRebirthRank() { return m_iRebirthRank; }
-    int GetCurrentXPMultiplier()
+
+    // Medals.
+    int GetMedals() { return m_iMedals; }
+    float GetMedalXPBonus() { return m_iMedals * Math.max(0.0f, g_flXPBonusPerMedal); }
+
+    // Adds medals up to g_iMaxMedals. Admin awards (bypassCap) are not capped.
+    void AddMedals(int amount, bool bypassCap = false)
     {
-        int bonus = 0;
-        for(uint i = 0; i < g_ClassList.length(); i++)
-        {
-            ClassStats@ stats = GetClassStats(g_ClassList[i]);
-            if(stats !is null && stats.GetLevel() >= stats.GetMaxLevel())
-                bonus += g_iXPPerScorePerMaxedClass;
-        }
-        // The maxed-class bonus can never exceed the total number of classes.
-        bonus = Math.min(bonus, int(g_ClassList.length()));
-        return g_iScoreToXP + bonus + GetRankXPBonus();
+        if(amount <= 0) return;
+
+        if(bypassCap)
+            m_iMedals += amount;
+        else if(m_iMedals < g_iMaxMedals)
+            m_iMedals = Math.min(m_iMedals + amount, g_iMaxMedals);
+        else
+            return;
+        SaveToFile();
     }
-    // XP per score granted by rank, limited by g_iMaxRankXPBonus (negative = no cap).
-    int GetRankXPBonus()
+
+    void RemoveMedals(int amount)
     {
-        int rankBonus = m_iRebirthRank * g_iXPPerScorePerRank;
-        if(g_iMaxRankXPBonus >= 0 && rankBonus > g_iMaxRankXPBonus)
-            rankBonus = g_iMaxRankXPBonus;
-        return rankBonus;
+        if(amount <= 0) return;
+        m_iMedals = Math.max(0, m_iMedals - amount);
+        SaveToFile();
+    }
+
+    void ResetMedals()
+    {
+        m_iMedals = 0;
+        SaveToFile();
+    }
+
+    // Completed challenges.
+    bool HasCompletedChallenge(const string& in id) { return m_CompletedChallenges.find(id) >= 0; }
+
+    void MarkChallengeCompleted(const string& in id)
+    {
+        if(!HasCompletedChallenge(id))
+        {
+            m_CompletedChallenges.insertLast(id);
+            SaveToFile();
+        }
+    }
+
+    // Challenge kill counters (saved with player data).
+    int GetKillCount(const string& in key)
+    {
+        int64 count = 0;
+        if(m_KillCounts.get(key, count))
+            return int(count);
+        return 0;
+    }
+
+    int AddKillCount(const string& in key)
+    {
+        int count = GetKillCount(key) + 1;
+        m_KillCounts.set(key, int64(count));
+        return count;
+    }
+
+    string GetKillCountsString()
+    {
+        array<string> parts;
+        array<string>@ keys = m_KillCounts.getKeys();
+        for(uint i = 0; i < keys.length(); i++)
+            parts.insertLast(keys[i] + ":" + GetKillCount(keys[i]));
+        return JoinStrings(parts, ",");
+    }
+
+    // XP awarded for a score gain, including medal bonus and the per-instance cap.
+    int GetScoreXPAward(int scoreDiff)
+    {
+        int award = int(scoreDiff * g_iScoreToXP * (1.0f + GetMedalXPBonus()));
+        if(g_iXPLimitPerInstance >= 0 && award > g_iXPLimitPerInstance)
+            award = g_iXPLimitPerInstance;
+        return award;
     }
     int GetCurrentRebirthRankXP() { return m_iCurrentRebirthRankXP; }
     int GetNeededRebirthXP() { return g_iRankXPBase; }
@@ -1164,12 +1236,6 @@ class PlayerData
             int scoreDiff = currentScore - m_iLastScore;
             if(scoreDiff > 0)
             {
-                int xpAward = scoreDiff * GetCurrentXPMultiplier();
-                if(xpAward > g_iXPLimitPerInstance)
-                    xpAward = g_iXPLimitPerInstance; // Cap the XP award to the maximum per instance, to avoid map exploits.
-
-                m_iScore += xpAward;
-                
                 // Share XP with all players.
                 const int iMaxPlayers = g_Engine.maxClients;
                 for(int i = 1; i <= iMaxPlayers; i++)
@@ -1187,7 +1253,7 @@ class PlayerData
                                 ClassStats@ stats = otherData.GetCurrentClassStats();
                                 if(stats !is null)
                                 {
-                                    int sharedXPAward = scoreDiff * otherData.GetCurrentXPMultiplier();
+                                    int sharedXPAward = otherData.GetScoreXPAward(scoreDiff);
                                     stats.AddXP(sharedXPAward, pOtherPlayer, otherData); // Add the actual XP.
                                     //g_PlayerFuncs.ClientPrint(pOtherPlayer, HUD_PRINTCONSOLE, "+" + scoreDiff + " XP\n"); // Show gained XP.
                                 }
@@ -1259,6 +1325,15 @@ class PlayerData
 
             file.Write("RANKSKILLS\n");
             file.Write("0 0\n"); // Legacy rank skill slots, kept for save format compatibility.
+
+            file.Write("MEDALS\n");
+            file.Write(string(m_iMedals) + "\n");
+
+            file.Write("CHALLENGES\n");
+            file.Write(JoinStrings(m_CompletedChallenges, ",") + "\n");
+
+            file.Write("KILLS\n");
+            file.Write(GetKillCountsString() + "\n");
 
             file.Close();
         }
@@ -1389,6 +1464,50 @@ class PlayerData
                                 g_Game.AlertMessage(at_console, "CARPG: Invalid rank skills data in " + filePath + ".\n");
                                 m_bSaveBlocked = true;
                             }
+                            else
+                            {
+                                string medalMarker;
+                                file.ReadLine(medalMarker);
+                                if(medalMarker == "MEDALS")
+                                {
+                                    string medalLine;
+                                    file.ReadLine(medalLine);
+                                    m_iMedals = Math.max(0, atoi(medalLine));
+
+                                    string challengeMarker;
+                                    file.ReadLine(challengeMarker);
+                                    if(challengeMarker == "CHALLENGES")
+                                    {
+                                        string challengeLine;
+                                        file.ReadLine(challengeLine);
+                                        array<string>@ ids = challengeLine.Split(",");
+                                        for(uint c = 0; c < ids.length(); c++)
+                                        {
+                                            if(!ids[c].IsEmpty() && !HasCompletedChallenge(ids[c]))
+                                                m_CompletedChallenges.insertLast(ids[c]);
+                                        }
+
+                                        string killMarker;
+                                        file.ReadLine(killMarker);
+                                        if(killMarker == "KILLS")
+                                        {
+                                            string killLine;
+                                            file.ReadLine(killLine);
+                                            array<string>@ killEntries = killLine.Split(",");
+                                            for(uint k = 0; k < killEntries.length(); k++)
+                                            {
+                                                array<string>@ killParts = killEntries[k].Split(":");
+                                                if(killParts.length() == 2 && !killParts[0].IsEmpty())
+                                                    m_KillCounts.set(killParts[0], int64(Math.max(0, atoi(killParts[1]))));
+                                            }
+                                        }
+                                        else
+                                            bNeedsResave = true; // Older save without kill counters.
+                                    }
+                                }
+                                else
+                                    bNeedsResave = true; // Older v8 save without medal data.
+                            }
                         }
                         else
                         {
@@ -1472,8 +1591,8 @@ class PlayerData
         RPGHudText += "Prestige: " + m_iRebirthRank + " | "; // Prestige.
         RPGHudText += "XP: " + (IsMaxRebirthRank() ? "(--/--)" : "(" + m_iCurrentRebirthRankXP + "/" + GetNeededRebirthXP() + ")") + "\n\n"; // Rank XP.
 
-        if(GetCurrentXPMultiplier() > g_iScoreToXP)
-            RPGHudText += "XP Bonus: " + "(+" + (GetCurrentXPMultiplier() - g_iScoreToXP) + ")" + "\n\n"; // XP per score bonus.
+        RPGHudText += "Medals: " + m_iMedals + (m_iMedals < g_iMaxMedals ? "/" + g_iMaxMedals : "") + " | "; // Medals.
+        RPGHudText += "XP Bonus: +" + int(GetMedalXPBonus() * 100.0f + 0.5f) + "%\n\n"; // Medal XP bonus.
 
         if(stats.GetSkillPoints() > 0) 
             RPGHudText += "Skillpoints: " + stats.GetSkillPoints() + "\n\n"; // Current skillpoints.

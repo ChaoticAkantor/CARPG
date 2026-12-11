@@ -66,16 +66,13 @@ void PluginInit()
         g_Game.AlertMessage(at_console, "CARPG: g_iSkillPointsPerRank must be non-negative; using 0.\n");
         g_iSkillPointsPerRank = 0;
     }
-    if(g_iXPPerScorePerMaxedClass < 0)
+    if(g_iMaxMedals < 0)
     {
-        g_Game.AlertMessage(at_console, "CARPG: g_iXPPerScorePerMaxedClass must be non-negative; using 0.\n");
-        g_iXPPerScorePerMaxedClass = 0;
+        g_Game.AlertMessage(at_console, "CARPG: g_iMaxMedals must be non-negative; using 0.\n");
+        g_iMaxMedals = 0;
     }
-    if(g_iXPPerScorePerRank < 0)
-    {
-        g_Game.AlertMessage(at_console, "CARPG: g_iXPPerScorePerRank must be non-negative; using 0.\n");
-        g_iXPPerScorePerRank = 0;
-    }
+    InitializeChallenges();
+    InitializeWeaponReplacer();
     
     PluginReset(); // Call a full reset whenever plugin is initialised or reloaded.
 }
@@ -89,11 +86,12 @@ void MapInit() // When a new map is started, all scripts are initialized by call
     g_ModelIndexCache.deleteAll(); // Indices are only valid for the map they were precached on.
     PrecacheMonster(); // Precache monsters and then also our model swaps.
     PrecacheClass(); // Precache class assets.
+    g_EngineFuncs.ServerCommand("mp_survivalmode 0\n"); // Ensure survival mode is off by default, always.
 }
 
 void MapActivate() // Like MapInit, only called after all mapper placed entities have been activated and the sound list has been written.
 {
-
+    ReplaceWorldWeapons();
 }
 
 void MapStart(CBasePlayer@ pPlayer) // Called after 0.1 seconds of game activity, this is used to simplify the triggering on map start.
@@ -162,6 +160,7 @@ void ResetData()
     g_PlayerCloaks.deleteAll();
     g_PlayerDragonsBreath.deleteAll();
     g_DragonsBreathBurns.resize(0);
+    g_MedicAcidEffects.resize(0);
     g_ShockRifleData.deleteAll();
     g_PlayerSnarkNests.deleteAll();
     g_PlayerMortarStrikes.deleteAll();
@@ -175,6 +174,9 @@ void RegisterHooks()
     g_Hooks.RegisterHook(Hooks::Player::ClientSay, @ClientSay);
     g_Hooks.RegisterHook(Hooks::Player::PlayerSpawn, @PlayerRespawn);
     g_Hooks.RegisterHook(Hooks::Monster::MonsterTakeDamage, @MonsterTakeDamage);
+    g_Hooks.RegisterHook(Hooks::Monster::MonsterKilled, @MonsterKilled);
+    g_Hooks.RegisterHook(Hooks::Player::PlayerRevived, @ChallengePlayerRevived);
+    g_Hooks.RegisterHook(Hooks::Game::EntityCreated, @WeaponReplacerEntityCreated);
     //g_Hooks.RegisterHook(Hooks::Game::MapChange, @MapChange);
 }
 
@@ -186,6 +188,8 @@ void RemoveHooks()
     g_Hooks.RemoveHook(Hooks::Player::ClientSay, @ClientSay);
     g_Hooks.RemoveHook(Hooks::Player::PlayerSpawn, @PlayerRespawn);
     g_Hooks.RemoveHook(Hooks::Monster::MonsterTakeDamage, @MonsterTakeDamage);
+    g_Hooks.RemoveHook(Hooks::Monster::MonsterKilled, @MonsterKilled);
+    g_Hooks.RemoveHook(Hooks::Player::PlayerRevived, @ChallengePlayerRevived);
     //g_Hooks.RemoveHook(Hooks::Game::MapChange, @MapChange);
 }
 
@@ -205,6 +209,7 @@ void SetupTimers()
     // RPG/Class System.
     g_Scheduler.SetInterval("UpdatePlayerHUDs", g_flPlayerHUDInterval, g_Scheduler.REPEAT_INFINITE_TIMES); // Timer for updating RPG HUD.
     g_Scheduler.SetInterval("CheckAllPlayerScores", 0.1f, g_Scheduler.REPEAT_INFINITE_TIMES); // Timer for XP system.
+    g_Scheduler.SetInterval("UpdateChallenges", 0.5f, g_Scheduler.REPEAT_INFINITE_TIMES); // Timer for challenge checks.
 
     // Basic Skills.
     g_Scheduler.SetInterval("UpdateBasicSkills", g_flBasicSkillsTick, g_Scheduler.REPEAT_INFINITE_TIMES); // Timer for updating basic skills.
@@ -309,6 +314,7 @@ void PrecacheClass()
     // CARPG Systems Precache.
         // Sounds.
         g_SoundSystem.PrecacheSound(strLevelUpSound);
+        g_SoundSystem.PrecacheSound(strChallengeUnlockSound);
         g_SoundSystem.PrecacheSound(strClassChangeSound);
         g_SoundSystem.PrecacheSound(strSkillSpendSound);
 
@@ -417,6 +423,10 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
     CBaseEntity@ victim = info.pVictim;
     bool isFriendlyDamage = IsFriendlyDamage(attacker, victim);
 
+    // Barnacles don't trigger MonsterKilled, so count lethal hits here.
+    if(victim.GetClassname() == "monster_barnacle" && victim.pev.health > 0.0f && info.flDamage >= victim.pev.health)
+        CountChallengeKill(victim);
+
     string targetname = string(attacker.pev.targetname);
     Vector targetPos = info.pVictim.pev.origin;
 
@@ -440,6 +450,8 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
 
         // Sentry damage scaling.
         float damageSentryMultiplier = sentry.GetScaledDamage();
+        if(sentry.IsSecondSentry(attacker))
+            damageSentryMultiplier *= sentry.GetSecondSentryDamageScale();
         info.flDamage *= damageSentryMultiplier;
 
     }
@@ -589,6 +601,8 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
 
         // Process extra damage effects.
         //snarkNest.ProcessMinionLifesteal(pOwner, info.flDamage);
+
+        snarkNest.TryDuplicateSnark(pOwner, attacker);
     }
 
     if(info.pAttacker is null || !info.pAttacker.IsPlayer())
@@ -709,10 +723,39 @@ HookReturnCode MonsterTakeDamage(DamageInfo@ info) // Class weapon and minion da
         }
     }
 
+    // Critical hit challenge.
+    if(!isFriendlyDamage && info.flDamage > 100.0f)
+        ChallengeComplete(pAttacker, "criticalhit");
+
     return HOOK_CONTINUE;
 }
 
+// Wraps the damage handling to detect survived hits for challenges.
 HookReturnCode PlayerTakeDamage(DamageInfo@ pDamageInfo)
+{
+    if(pDamageInfo is null || pDamageInfo.pVictim is null)
+        return HOOK_CONTINUE;
+
+    float originalDamage = pDamageInfo.flDamage;
+    HookReturnCode result = PlayerTakeDamageInner(pDamageInfo);
+
+    CBasePlayer@ pVictim = cast<CBasePlayer@>(pDamageInfo.pVictim);
+    if(pVictim !is null && pVictim.IsAlive() && !IsCARPGDisabledOnCurrentMap())
+    {
+        float finalDamage = pDamageInfo.flDamage;
+        float health = pVictim.pev.health;
+
+        if(finalDamage > 100.0f && finalDamage < health)
+            ChallengeComplete(pVictim, "ninelives");
+
+        if((pDamageInfo.bitsDamageType & DMG_FALL) != 0 && originalDamage >= health && finalDamage < health)
+            ChallengeComplete(pVictim, "survivefall");
+    }
+
+    return result;
+}
+
+HookReturnCode PlayerTakeDamageInner(DamageInfo@ pDamageInfo)
 {
     if(IsCARPGDisabledOnCurrentMap())
         return HOOK_CONTINUE;
@@ -772,7 +815,7 @@ HookReturnCode PlayerTakeDamage(DamageInfo@ pDamageInfo)
 
     string steamID = g_EngineFuncs.GetPlayerAuthId(pPlayer.edict());
     
-    // Vampire damage reduction is passive, including when Bloodlust is inactive.
+    // Vampire damage reduction depends on remaining ability charge and only applies while Bloodlust is active.
     if(g_PlayerRPGData.exists(steamID) && g_PlayerBloodlusts.exists(steamID))
     {
         PlayerData@ data = cast<PlayerData@>(g_PlayerRPGData[steamID]);
@@ -785,14 +828,8 @@ HookReturnCode PlayerTakeDamage(DamageInfo@ pDamageInfo)
         }
     }
 
-    // Robomancer damage reduction applies only to the owner, per living minion.
-    if(g_PlayerRPGData.exists(steamID) && g_PlayerMinions.exists(steamID))
-    {
-        PlayerData@ roboData = cast<PlayerData@>(g_PlayerRPGData[steamID]);
-        MinionData@ roboMinions = cast<MinionData@>(g_PlayerMinions[steamID]);
-        if(roboData !is null && roboMinions !is null && roboData.GetCurrentClass() == PlayerClass::CLASS_ROBOMANCER)
-            pDamageInfo.flDamage *= (1.0f - roboMinions.GetDamageReduction());
-    }
+    // Robomancer minion aura reduces damage for any player in range, not only the owner.
+    pDamageInfo.flDamage *= (1.0f - GetRoboAuraDamageReduction(pPlayer));
 
     if(linkedBarrier !is null && linkedOwner !is null)
         return HOOK_CONTINUE;
@@ -1207,10 +1244,17 @@ HookReturnCode ClientSay(SayParameters@ pParams)
                 }
             }
         }
-        // INFO command (no arguments).
-        else if(command == "/info" && args.ArgC() == 1)
+        // INFOWINDOW/HELP command (no arguments).
+        else if((command == "/info" || command == "/help") && args.ArgC() == 1)
         {
             ShowInfo(pPlayer);
+            pParams.ShouldHide = true;
+            return HOOK_HANDLED;
+        }
+        // CHALLENGES command (no arguments).
+        else if((command == "/challenges" || command == "/medals") && args.ArgC() == 1)
+        {
+            ShowChallenges(pPlayer);
             pParams.ShouldHide = true;
             return HOOK_HANDLED;
         }
@@ -1234,8 +1278,8 @@ HookReturnCode ClientSay(SayParameters@ pParams)
             pParams.ShouldHide = true;
             return HOOK_HANDLED;
         }
-        // HELP command (no arguments).
-        else if(command == "/hints" || command == "/help" && args.ArgC() == 1)
+        // HINTS command (no arguments).
+        else if(command == "/hints" && args.ArgC() == 1)
         {
             PrintHints(pPlayer);
             pParams.ShouldHide = true;
@@ -1590,14 +1634,8 @@ void PrintHintLine(CBasePlayer@ pPlayer, const string& in text)
 
 void PrintHints(CBasePlayer@ pPlayer)
 {
-    PrintHintLine(pPlayer, "Commands: Type 'Class' to select your class. Bind mouse3 \"say UseAbility\" to use your class ability.");
-    PrintHintLine(pPlayer, "Type '/skills' to spend skillpoints.");
-    PrintHintLine(pPlayer, "Type '/info' to see a summary of your class.");
-    PrintHintLine(pPlayer, "Type '/difficulty' or '/scaling' to see player damage scaling.");
-    PrintHintLine(pPlayer, "Type '/hudsettings' to customize HUD colors and positions.");
-    PrintHintLine(pPlayer, "Type '/hints' or '/help' to display this again.");
-    PrintHintLine(pPlayer, "Admins: type '/mapsettings' to configure this map's CARPG mode.");
-    PrintHintLine(pPlayer, "Admins: type '/adminlist' to manage CARPG admins.");
+    PrintHintLine(pPlayer, "Bind mouse3 \"say UseAbility\" to use your class ability.");
+    PrintHintLine(pPlayer, "Type '/help' or '/info' to open CARPG info window.");
 }
 
 void RefillHealthArmor(CBasePlayer@ pPlayer)

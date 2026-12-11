@@ -8,6 +8,7 @@ namespace Menu
 	const int HUD_SETTINGS_MAIN_RESOURCE = 1001;
 	const int OPTIONS_MAIN_HUD = 6000;
 	const int OPTIONS_MAIN_MINION_GLOW = 6001;
+	const int OPTIONS_MAIN_WEAPON_REPLACER = 6002;
 	const int OPTIONS_MINION_GLOW_COLOR = 7000;
 	const int OPTIONS_MINION_GLOW_BACK = -4;
 	const int HUD_SETTINGS_EDIT_COLOR = 2000;
@@ -39,7 +40,8 @@ namespace Menu
 			newMenu.SetTitle("=== Options ===\nCARPG Settings.\n");
 			newMenu.AddItem("HUD Customisation", any(OPTIONS_MAIN_HUD));
 			newMenu.AddItem("Minion Glow Color", any(OPTIONS_MAIN_MINION_GLOW));
-			newMenu.Register();
+			if(IsAdmin(pPlayer))
+				newMenu.AddItem("Weapon Replacer: " + (g_bWeaponReplacerEnabled ? "On" : "Off") + " (Admin)", any(OPTIONS_MAIN_WEAPON_REPLACER));
 			newMenu.Open(0, 0, pPlayer);
 		}
 
@@ -138,6 +140,14 @@ namespace Menu
 			if(choice == OPTIONS_MAIN_HUD)
 			{
 				ShowHUDMain(pPlayer);
+			}
+			else if(choice == OPTIONS_MAIN_WEAPON_REPLACER)
+			{
+				if(IsAdmin(pPlayer))
+					SetWeaponReplacerEnabled(!g_bWeaponReplacerEnabled);
+				else
+					g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTTALK, "CARPG: Only configured admins can toggle the weapon replacer.\n");
+				ShowMain(pPlayer);
 			}
 			else if(choice == OPTIONS_MAIN_MINION_GLOW)
 			{
