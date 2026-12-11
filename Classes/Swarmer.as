@@ -17,6 +17,7 @@ class SnarkNestData
     private float m_flAbilityRechargeTime = 20.0f; // Seconds to fully recharge from empty.
     private float m_flBaseHealth = 50.0f; // Base HP of each snark.
     private int m_iBaseSnarkCount = 6; // Base number of snarks to spawn.
+    private int m_iMaxSnarks = 100; // Max snarks per player, limits duplication.
 
     // Timers.
     private float m_flAbilityCharge = 0.0f;
@@ -82,6 +83,67 @@ class SnarkNestData
         float snarkGrowthMult = (GetScaledSnarkGrowth() * 0.5f); // Reduce swarm count by half the snark growth modifier.
 
         return int(baseCount * modifier / snarkGrowthMult); // return as int, can't have part of a snark lol.
+    }
+
+    float GetDuplicateChance()
+    {
+        if(m_pStats is null)
+            return 0.0f;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_SWARMER_SNARKDUPLICATE);
+        return Math.clamp(0.0f, 1.0f, SKILL_SWARMER_SNARKDUPLICATE * skillLevel);
+    }
+
+    // Chance for a snark that dealt damage to spawn a copy of itself, using the health it was created with.
+    void TryDuplicateSnark(CBasePlayer@ pOwner, CBaseEntity@ pParent)
+    {
+        if(pOwner is null || pParent is null || !pParent.IsAlive())
+            return;
+
+        if(Math.RandomFloat(0.0f, 1.0f) >= GetDuplicateChance())
+            return;
+
+        string snarkName = string(pParent.pev.targetname);
+
+        int snarkCount = 0;
+        CBaseEntity@ pCount = null;
+        while((@pCount = g_EntityFuncs.FindEntityByTargetname(pCount, snarkName)) !is null)
+            snarkCount++;
+
+        if(snarkCount >= m_iMaxSnarks)
+            return;
+
+        float creationHP = pParent.pev.health; // Copy the parent's current health.
+        float maxHP = pParent.pev.max_health;
+
+        dictionary keys;
+        keys["model"] = strSnarkModel;
+        keys["origin"] = (pParent.pev.origin + Vector(0, 0, 16)).ToString();
+        keys["angles"] = pParent.pev.angles.ToString();
+        keys["targetname"] = snarkName;
+        keys["displayname"] = string(pOwner.pev.netname) + "'s Snark";
+        keys["health"] = string(creationHP);
+        keys["scale"] = string(pParent.pev.scale);
+        keys["spawnflags"] = "32";
+        keys["is_player_ally"] = "1";
+
+        CBaseEntity@ pSnark = g_EntityFuncs.CreateEntity("monster_snark", keys, true);
+        if(pSnark is null)
+            return;
+
+        g_EntityFuncs.DispatchSpawn(pSnark.edict());
+
+        pSnark.pev.max_health = maxHP;
+        pSnark.pev.health = creationHP;
+        pSnark.pev.velocity = Vector(Math.RandomFloat(-100.0f, 100.0f), Math.RandomFloat(-100.0f, 100.0f), 100.0f);
+
+        g_EntityFuncs.SetSize(pSnark.pev, pSnark.pev.mins * SNARK_HULL_MODIFIER, pSnark.pev.maxs * SNARK_HULL_MODIFIER);
+        g_EntityFuncs.SetOrigin(pSnark, pSnark.pev.origin);
+
+        pSnark.pev.renderfx = pParent.pev.renderfx;
+        pSnark.pev.rendermode = pParent.pev.rendermode;
+        pSnark.pev.renderamt = pParent.pev.renderamt;
+        pSnark.pev.rendercolor = pParent.pev.rendercolor;
     }
 
     float GetScaledDamage() // Damage scaling applied through MonsterTakeDamage hook.

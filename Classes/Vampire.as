@@ -135,16 +135,20 @@ class BloodlustData
         return m_flBaseDamageAbilityCharge * (1.0f + skillPower * skillLevel);
     }
 
-    // Damage reduction, as a modifier.
+    // Damage reduction, as a modifier. Based on remaining ability charge and only applies whilst Bloodlust is active.
     float GetDamageReduction(CBasePlayer@ pPlayer)
     {
-        if(pPlayer is null || m_pStats is null || pPlayer.pev.max_health <= 0.0f)
+        if(pPlayer is null || m_pStats is null || !m_bActive)
+            return 0.0f;
+
+        float maxCharge = GetAbilityMax();
+        if(maxCharge <= 0.0f)
             return 0.0f;
 
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_VAMPIRE_DAMAGEREDUCTION);
         float skillPower = SKILL_VAMPIRE_DAMAGEREDUCTION;
-        float missingHealth = Math.clamp(0.0f, 1.0f, (pPlayer.pev.max_health - pPlayer.pev.health) / pPlayer.pev.max_health);
-        float damageReduction = skillPower * skillLevel * floor(missingHealth * 10.0f);
+        float chargeFraction = Math.clamp(0.0f, 1.0f, m_flAbilityCharge / maxCharge);
+        float damageReduction = skillPower * skillLevel * chargeFraction * 10.0f;
 
         return Math.clamp(0.0f, m_flDamageReductionCap, damageReduction); // Cap damage reduction.
     }

@@ -1,6 +1,6 @@
 dictionary g_PlayerDragonsBreath;
 
-class DragonsBreathBurn
+class DamageOverTime
 {
     EHandle hTarget;
     EHandle hOwner;
@@ -10,7 +10,7 @@ class DragonsBreathBurn
     float flTicksRemaining;
 }
 
-array<DragonsBreathBurn@> g_DragonsBreathBurns;
+array<DamageOverTime@> g_DragonsBreathBurns;
 string strDragonsBreathActivateSound = "weapons/reload3.wav";
 string strDragonsBreathImpactSound = "weapons/explode3.wav"; // Explosion sound.
 string strDragonsBreathFireSound = "bullchicken/bc_acid2.wav"; // Fire DoT sound.
@@ -100,7 +100,7 @@ class DragonsBreathData
     void ProcOnDamage(CBasePlayer@ pPlayer, CBaseEntity@ pVictim, CBaseEntity@ pInflictor, float flDamage, int bitsDamageType)
     {
         // Our own radius and fire damage is DMG_BURN, which also prevents recursion.
-        if(pPlayer is null || pVictim is null || flDamage <= 0.0f || (bitsDamageType & (DMG_BURN)) != 0)
+        if(pPlayer is null || pVictim is null || flDamage <= 0.0f || (bitsDamageType & (DMG_BURN)) != 0 || g_bMedicAcidTick)
             return;
 
         CBasePlayerWeapon@ pActiveWeapon = cast<CBasePlayerWeapon@>(pPlayer.m_hActiveItem.GetEntity());
@@ -304,8 +304,20 @@ class DragonsBreathData
         }
     }
 
+    float GetFreeRoundsChance()
+    {
+        if(m_pStats is null)
+            return 0.0f;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FIREBUG_FREEROUNDS);
+        return Math.clamp(0.0f, 1.0f, SKILL_FIREBUG_FREEROUNDS * skillLevel);
+    }
+
     void ConsumeRound() 
     { 
+        if(Math.RandomFloat(0.0f, 1.0f) < GetFreeRoundsChance())
+            return; // Free round, nothing consumed from the pool.
+
         m_flRoundsInPool = Math.max(0.0f, m_flRoundsInPool - 1.0f * GetPerShotCost()); // Consume rounds based on ammo type cost multiplier.
     }
 
@@ -393,16 +405,21 @@ void UpdateFirebugs()
 
 bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flDamage, float flInterval, float flTicks)
 {
+    return StartDamageOverTime(g_DragonsBreathBurns, pTarget, pOwner, flDamage, flInterval, flTicks);
+}
+
+bool StartDamageOverTime(array<DamageOverTime@>& inout effects, CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flDamage, float flInterval, float flTicks)
+{
     if(pTarget is null || pOwner is null || flDamage <= 0.0f || flInterval <= 0.0f || flTicks <= 0.0f)
         return false;
 
-    for(int i = int(g_DragonsBreathBurns.length()) - 1; i >= 0; i--)
+    for(int i = int(effects.length()) - 1; i >= 0; i--)
     {
-        DragonsBreathBurn@ burn = g_DragonsBreathBurns[i];
+        DamageOverTime@ burn = effects[i];
         CBaseEntity@ existingTarget = burn.hTarget.GetEntity();
         if(existingTarget is null || !existingTarget.IsAlive() || burn.flTicksRemaining <= 0.0f)
         {
-            g_DragonsBreathBurns.removeAt(i);
+            effects.removeAt(i);
             continue;
         }
 
@@ -420,14 +437,14 @@ bool StartDragonsBreathBurn(CBaseEntity@ pTarget, CBasePlayer@ pOwner, float flD
         }
     }
 
-    DragonsBreathBurn@ burn = DragonsBreathBurn();
+    DamageOverTime@ burn = DamageOverTime();
     burn.hTarget = EHandle(pTarget);
     burn.hOwner = EHandle(pOwner);
     burn.flDamage = flDamage;
     burn.flInterval = flInterval;
     burn.flNextTick = g_Engine.time + flInterval * Math.min(1.0f, flTicks);
     burn.flTicksRemaining = flTicks;
-    g_DragonsBreathBurns.insertLast(burn);
+    effects.insertLast(burn);
     return true;
 }
 
@@ -458,19 +475,24 @@ void ShowDragonsBreathBurn(CBaseEntity@ pTarget)
 
 void UpdateDragonsBreathBurns()
 {
+    UpdateDamageOverTime(g_DragonsBreathBurns, DMG_BURN);
+}
+
+void UpdateDamageOverTime(array<DamageOverTime@>& inout effects, int damageType)
+{
     float currentTime = g_Engine.time;
     CBaseEntity@ pWorld = g_EntityFuncs.Instance(0);
 
-    for(int i = int(g_DragonsBreathBurns.length()) - 1; i >= 0; i--)
+    for(int i = int(effects.length()) - 1; i >= 0; i--)
     {
-        DragonsBreathBurn@ burn = g_DragonsBreathBurns[i];
+        DamageOverTime@ burn = effects[i];
         CBaseEntity@ pTarget = burn.hTarget.GetEntity();
         CBaseEntity@ pOwner = burn.hOwner.GetEntity();
         CBaseMonster@ pMonster = cast<CBaseMonster@>(pTarget);
 
         if(pMonster is null || !pMonster.IsAlive() || burn.flTicksRemaining <= 0.0f)
         {
-            g_DragonsBreathBurns.removeAt(i);
+            effects.removeAt(i);
             continue;
         }
 
@@ -479,20 +501,27 @@ void UpdateDragonsBreathBurns()
 
         if(pOwner !is null && pMonster.IRelationship(pOwner) == R_AL)
         {
-            g_DragonsBreathBurns.removeAt(i);
+            effects.removeAt(i);
             continue;
         }
 
         CBaseEntity@ attacker = pOwner is null ? pWorld : pOwner;
         if(attacker !is null)
         {
-            pMonster.TakeDamage(attacker.pev, attacker.pev, burn.flDamage * Math.min(1.0f, burn.flTicksRemaining), DMG_BURN);
-            ShowDragonsBreathBurn(pMonster);
+            bool wasMedicAcidTick = g_bMedicAcidTick;
+            if(damageType == DMG_ACID)
+                g_bMedicAcidTick = true;
+            pMonster.TakeDamage(attacker.pev, attacker.pev, burn.flDamage * Math.min(1.0f, burn.flTicksRemaining), damageType);
+            g_bMedicAcidTick = wasMedicAcidTick;
+            if(damageType == DMG_ACID)
+                ShowMedicAcid(pMonster);
+            else
+                ShowDragonsBreathBurn(pMonster);
         }
 
         burn.flTicksRemaining -= Math.min(1.0f, burn.flTicksRemaining);
         if(burn.flTicksRemaining <= 0.0f)
-            g_DragonsBreathBurns.removeAt(i);
+            effects.removeAt(i);
         else
             burn.flNextTick = currentTime + burn.flInterval * Math.min(1.0f, burn.flTicksRemaining);
     }

@@ -7,6 +7,8 @@ string strHealAuraEffectSprite = "sprites/saveme.spr"; // Healing sprite.
 string strHealAuraAPEffectSprite = "sprites/blueflare2.spr"; // AP restore sprite.
 string strHealAuraPoisonEffectSprite = "sprites/tinyspit.spr"; // Poison damage sprite for enemies.
 string strPoisonSound = "bullchicken/bc_spithit1.wav"; // Sound played when poison damages an enemy.
+array<DamageOverTime@> g_MedicAcidEffects;
+bool g_bMedicAcidTick = false; // Acid ticks must not consume Dragon's Breath rounds after a class switch.
 
 // Class names to skip during healing.
 array<string> g_SkipClassNames = 
@@ -44,8 +46,39 @@ string FormatHealAuraSecondsForHud(float t)
 
 dictionary g_HealingAuras;
 
+void ShowMedicAcid(CBaseEntity@ target)
+{
+    if(target is null)
+        return;
+
+    Vector origin = target.pev.origin;
+    origin.z += 16;
+    Vector endPoint = origin;
+    endPoint.z += 10;
+
+    NetworkMessage msg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin);
+        msg.WriteByte(TE_SPRITETRAIL);
+        msg.WriteCoord(origin.x);
+        msg.WriteCoord(origin.y);
+        msg.WriteCoord(origin.z);
+        msg.WriteCoord(endPoint.x);
+        msg.WriteCoord(endPoint.y);
+        msg.WriteCoord(endPoint.z);
+        msg.WriteShort(GetModelIndex(strHealAuraPoisonEffectSprite));
+        msg.WriteByte(1);
+        msg.WriteByte(1);
+        msg.WriteByte(5);
+        msg.WriteByte(20);
+        msg.WriteByte(10);
+    msg.End();
+
+    g_SoundSystem.EmitSoundDyn(target.edict(), CHAN_ITEM, strPoisonSound, 0.5f, ATTN_NORM, SND_FORCE_SINGLE);
+}
+
 void UpdateMedics() 
 {
+    UpdateDamageOverTime(g_MedicAcidEffects, DMG_ACID);
+
     const int iMaxPlayers = g_Engine.maxClients;
     for (int i = 1; i <= iMaxPlayers; ++i) 
     {
@@ -84,21 +117,22 @@ class HealingAura
     private float m_flHealRegenDuration = 10.0f; // Duration of regen effect skill.
 
     // Acid Skill.
-    private float m_flBasePoisonDamage = 10.0f; // Base acid damage dealt to enemies in radius.
+    private float m_flBasePoisonDamage = 3.0f; // Base acid damage per tick.
+    private float m_flPoisonInterval = 0.5f; // Interval between acid damage ticks.
+    private float m_flPoisonDuration = 6.0f; // Duration of the acid effect.
 
     // Revive Skill.
-    private float m_flHealAuraReviveHealthPercent = 1.00f; // Health percent to revive at (multiplier).
+    private float m_flHealAuraReviveHealthPercent = 0.60f; // Health percent to revive at (multiplier).
     private float m_flHealAuraReviveCooldown = 120.0f; // Default cooldown for revive.
 
     // Score bonuses.
-    private int m_iHealFragBonus = 5; // Frags awarded for healing once.
+    private int m_iHealFragBonus = 5; // Frags awarded for healing once (is shared to all players).
     private int m_iReviveFragBonusPlayer = 10; // Frags awarded for reviving a single player (this also gets shared).
     
     // Timers.
     private float m_flAbilityCharge = 0.0f; // Current ability charge.
     private float m_flLastToggleTime = 0.0f;
     private float m_flLastHealTime = 0.0f; // Now used for regen skill.
-    private float m_flLastPoisonTime = 0.0f;
     private float m_flCurrentReviveCooldown = 0.0f;
     private float m_flReviveGracePeriod = 1.0f; // Amount of time to allow revives before going into cooldown.
     private float m_flReviveGraceEndTime = 0.0f;
@@ -140,12 +174,12 @@ class HealingAura
         if (m_pStats is null)
             return m_flHealAuraReviveCooldown; // Return base if no stats.
 
-        float cooldown = m_flHealAuraReviveCooldown; // Start at minimum.
+        float cooldown = m_flHealAuraReviveCooldown;
 
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_MEDIC_REVIVE);
         float skillPower = SKILL_MEDIC_REVIVE;
 
-        return cooldown -= skillPower * skillLevel; // Reduce cooldown based on skill level and power.
+        return cooldown * Math.max(0.05f, 1.0f - skillPower * skillLevel); // Reduce cooldown by a percentage of the total.
     }
 
     float GetReviveCooldownRemaining() { return m_flCurrentReviveCooldown; }
@@ -172,6 +206,9 @@ class HealingAura
 
         return m_flBasePoisonDamage * (1.0f + modifier);
     }
+
+    float GetPoisonInterval() { return m_flPoisonInterval; }
+    float GetPoisonDuration() { return m_flPoisonDuration; }
 
     float GetScaledHealAmount()
     {
@@ -381,6 +418,11 @@ class HealingAura
         if (!m_bIsActive || m_pStats is null || m_pStats.GetSkillLevel(SkillID::SKILL_MEDIC_POISON) <= 0)
             return;
 
+        float poisonDamage = GetPoisonDamageAmount();
+        if(poisonDamage <= 0.0f || m_flPoisonInterval <= 0.0f)
+            return;
+
+        float poisonTicks = m_flPoisonDuration / m_flPoisonInterval;
         Vector playerOrigin = pPlayer.pev.origin;
         
         // Apply poison damage to entities in radius, checking relationship first.
@@ -412,43 +454,11 @@ class HealingAura
                 int relationship = pMonster.IRelationship(pPlayer);
                 if (relationship != R_AL) // Only poison them if NOT an ally of the player.
                 {
-                    float poisonDamage = GetPoisonDamageAmount(); // Poison damage is base damage scaled by skill.
-
-                    pMonster.TakeDamage(pPlayer.pev, pPlayer.pev, poisonDamage, DMG_ACID);
-                    ApplyPoisonEffect(pMonster);
-                    g_SoundSystem.EmitSoundDyn(pMonster.edict(), CHAN_ITEM, strPoisonSound, 0.5f, ATTN_NORM, SND_FORCE_SINGLE);
+                    if(StartDamageOverTime(g_MedicAcidEffects, pMonster, pPlayer, poisonDamage, m_flPoisonInterval, poisonTicks))
+                        ShowMedicAcid(pMonster);
                 }
             }
         }
-    }
-
-    private void ApplyPoisonEffect(CBaseEntity@ target)
-    {
-        if(target is null)
-            return;
-
-        Vector origin = target.pev.origin;
-        origin.z += 16; // Offset to center of entity.
-
-        Vector endPoint = origin;
-        endPoint.z += 10; // Trail moves upward.
-
-        // Create sprite trail effect.
-        NetworkMessage msg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, origin);
-            msg.WriteByte(TE_SPRITETRAIL);
-            msg.WriteCoord(origin.x);
-            msg.WriteCoord(origin.y);
-            msg.WriteCoord(origin.z);
-            msg.WriteCoord(endPoint.x);
-            msg.WriteCoord(endPoint.y);
-            msg.WriteCoord(endPoint.z);
-            msg.WriteShort(GetModelIndex(strHealAuraPoisonEffectSprite));
-            msg.WriteByte(1);   // Count.
-            msg.WriteByte(1);   // Life in 0.1's.
-            msg.WriteByte(5);   // Scale in 0.1's.
-            msg.WriteByte(20);  // Velocity along vector in 10's.
-            msg.WriteByte(10);  // Random velocity in 10's.
-            msg.End();
     }
 
     private void PlayHealEffect(CBasePlayer@ pPlayer)
@@ -726,6 +736,14 @@ class HealingAura
                     g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Revived " + pEntity.pev.netname + "!\n");
 
                     ReviveGrace(currentTime);
+
+                    ChallengeComplete(pPlayer, "getrevived");
+                    ChallengeComplete(pTarget, "getrevived");
+                    if(pPlayer.pev.waterlevel >= 3 || pTarget.pev.waterlevel >= 3)
+                    {
+                        ChallengeComplete(pPlayer, "reviveunderwater");
+                        ChallengeComplete(pTarget, "reviveunderwater");
+                    }
                 }
             }
         }

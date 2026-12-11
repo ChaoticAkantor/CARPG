@@ -43,6 +43,10 @@ class BarrierData
     private float m_flBarrierDeactivateCost = 0.30f; // Energy cost percentage when manually deactivating barrier.
     private float m_flToggleCooldown = 0.5f; // Cooldown between toggles.
 
+    // Shatter nova.
+    private float m_flNovaRadius = 50.0f * 16.0f; // Radius of the nova. Ft to units.
+    private float m_flNovaDamageModifier = 0.20f; // Nova damage is equal to remaining shield charge multiplied by this value.
+
     // Sound effect.
     private int m_iActiveSoundStartPitch = PITCH_NORM; // Pitch of the shield sounds at full charge. Pitch never drops below this.
     private int m_iActiveSoundMaxPitch = 180; // Pitch of the shield sounds when the shield is nearly depleted.
@@ -135,6 +139,76 @@ class BarrierData
     float GetActiveRechargeRate() { return GetScaledActiveRecharge(); } // Get active recharge rate.
     int GetLinkedPlayerCount() { return int(m_LinkedPlayerIndexes.length()); }
     float GetShieldDamageReduction() { return m_flShieldDamageReduction; }
+
+    float GetNovaRadius() { return m_flNovaRadius; }
+
+    // Nova damage is the remaining shield charge, scaled by skill and the nova damage modifier.
+    float GetNovaDamage()
+    {
+        if(m_pStats is null)
+            return 0.0f;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_FROSTGUARD_SHATTERNOVA);
+        float skillPower = SKILL_FROSTGUARD_SHATTERNOVA;
+        float modifier = 1.0f + (skillLevel * skillPower);
+
+        return m_flAbilityCharge * modifier * m_flNovaDamageModifier;
+    }
+
+    void CreateNova(CBasePlayer@ pPlayer)
+    {
+        if(pPlayer is null)
+            return;
+
+        float novaDamage = GetNovaDamage();
+        Vector playerOrigin = pPlayer.pev.origin;
+
+        NetworkMessage beamMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, playerOrigin);
+            beamMsg.WriteByte(TE_BEAMCYLINDER);
+            beamMsg.WriteCoord(playerOrigin.x);
+            beamMsg.WriteCoord(playerOrigin.y);
+            beamMsg.WriteCoord(playerOrigin.z);
+            beamMsg.WriteCoord(playerOrigin.x);
+            beamMsg.WriteCoord(playerOrigin.y);
+            beamMsg.WriteCoord(playerOrigin.z + m_flNovaRadius); // Height equals radius.
+            beamMsg.WriteShort(GetModelIndex(strCloakNovaSprite));
+            beamMsg.WriteByte(0); // Start frame.
+            beamMsg.WriteByte(0); // Frame rate (no effect).
+            beamMsg.WriteByte(5); // Life * 0.1s (0.5s to reach max).
+            beamMsg.WriteByte(6); // Width.
+            beamMsg.WriteByte(0); // Noise.
+            beamMsg.WriteByte(int(BARRIER_COLOR.x)); // Red.
+            beamMsg.WriteByte(int(BARRIER_COLOR.y)); // Green.
+            beamMsg.WriteByte(int(BARRIER_COLOR.z)); // Blue.
+            beamMsg.WriteByte(255); // Brightness.
+            beamMsg.WriteByte(0); // Speed (no effect).
+        beamMsg.End();
+
+        NetworkMessage lightMsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, playerOrigin);
+            lightMsg.WriteByte(TE_DLIGHT);
+            lightMsg.WriteCoord(playerOrigin.x);
+            lightMsg.WriteCoord(playerOrigin.y);
+            lightMsg.WriteCoord(playerOrigin.z);
+            lightMsg.WriteByte(64); // Radius.
+            lightMsg.WriteByte(int(BARRIER_COLOR.x)); // Red.
+            lightMsg.WriteByte(int(BARRIER_COLOR.y)); // Green.
+            lightMsg.WriteByte(int(BARRIER_COLOR.z)); // Blue.
+            lightMsg.WriteByte(2);  // Life in 0.1s.
+            lightMsg.WriteByte(100);  // Decay rate.
+        lightMsg.End();
+
+        g_WeaponFuncs.RadiusDamage(
+            playerOrigin, // Radius damage center.
+            pPlayer.pev, // Inflictor.
+            pPlayer.pev, // Attacker.
+            novaDamage, // Damage.
+            m_flNovaRadius, // Radius.
+            CLASS_PLAYER, // Class type to ignore.
+            DMG_GENERIC // Damage type.
+        );
+
+        g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_WEAPON, strCloakNovaSound, 1.0f, ATTN_NORM);
+    }
 
     bool IsLinkedPlayer(CBasePlayer@ pPlayer)
     {
@@ -286,6 +360,9 @@ class BarrierData
             g_SoundSystem.EmitSoundDyn(pPlayer.edict(), CHAN_STATIC, strBarrierActiveSound, 0.0f, ATTN_NORM, SND_STOP, 100);
             g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Ice Shield Shattered!\n"); // MANUALLY SHATTERED.
             EffectBarrierShatter(pPlayer.pev.origin);
+
+            if(m_pStats !is null && m_pStats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_SHATTERNOVA) > 0)
+                CreateNova(pPlayer);
 
             // Apply energy cost for manual deactivation.
             m_flAbilityCharge -= GetShieldDeactivateCost();

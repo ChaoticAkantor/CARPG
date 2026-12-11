@@ -38,6 +38,8 @@ This file handles all includes.
 // Gameplay modules/Skills.
 #include "ClassHUD" // Class HUD display.
 #include "InfoWindow" // Information menu.
+#include "Challenges" // Challenge list, completion and challenge window.
 #include "DamageScaling" // Automatic player damage scaling based on player count.
 #include "AmmoRegen" // Ammo regen skill and difficulty adjuster.
 #include "Recovery" // Recovery related skills and difficulty adjuster.
+#include "WeaponReplacer" // Optional custom weapon pack replacement, toggled in settings.

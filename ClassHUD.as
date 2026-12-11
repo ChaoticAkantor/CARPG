@@ -96,7 +96,7 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                             resourceInfo += "[AP Restore: " + formatFloat(healingAura.GetScaledHealAP(), "f", 0, 2) + "%]\n";
 
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_MEDIC_POISON) > 0)
-                            resourceInfo += "[Acid DMG: " + formatFloat(healingAura.GetPoisonDamageAmount(), "f", 0, 2) + " DMG]\n";
+                            resourceInfo += "[Acid DMG: " + formatFloat(healingAura.GetPoisonDamageAmount(), "f", 0, 2) + " x " + formatFloat(healingAura.GetPoisonDuration(), "f", 0, 2) + "s]\n";
 
                         
                         if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_MEDIC_REVIVE) > 0)
@@ -273,6 +273,9 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                     {
                         current = barrier.GetAbilityCharge();
                         maximum = barrier.GetShieldMaxHP();
+
+                        if(stats !is null && stats.GetSkillLevel(SkillID::SKILL_FROSTGUARD_SHATTERNOVA) > 0)
+                            resourceInfo += "[Nova DMG: " + formatFloat(barrier.GetNovaDamage(), "f", 0, 2) + "]\n";
                             
                         if(barrier.IsActive())
                         {
@@ -357,6 +360,8 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         dragonsBreath.UpdateAmmoFromWeapon(pPlayer);
                         resourceInfo += "[Rounds: " + int(dragonsBreath.GetRounds()) + "/" + dragonsBreath.GetMaxRounds() + "] ";
                         resourceInfo += "[Cost: " + dragonsBreath.GetPerShotCost() + "]\n";
+                        if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_FIREBUG_FREEROUNDS) > 0)
+                            resourceInfo += "[Free Rounds: " + formatFloat(dragonsBreath.GetFreeRoundsChance() * 100.0f, "f", 0, 2) + "%]\n";
                         if(dragonsBreath.HasRounds())
                         {
                             resourceInfo += "[Radius DMG: " + formatFloat(dragonsBreath.GetScaledExplosionDamagePercent() * 100.0f, "f", 0, 2) + "%] ";
@@ -381,6 +386,8 @@ void UpdateClassResource() // Update the class resource HUD display for all play
                         current = snarkData.GetAbilityCharge();
                         maximum = snarkData.GetAbilityMax();
                         resourceInfo += "[Snark Swarm Size: " + formatFloat(snarkData.GetSnarkCount(), "f", 0, 0) + "]";
+                        if (stats !is null && stats.GetSkillLevel(SkillID::SKILL_SWARMER_SNARKDUPLICATE) > 0)
+                            resourceInfo += " [Duplicate Chance: " + formatFloat(snarkData.GetDuplicateChance() * 100.0f, "f", 0, 2) + "%]";
                     }
                 }
                 break;

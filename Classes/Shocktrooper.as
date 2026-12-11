@@ -27,10 +27,11 @@ class ShockRifleData
     // Displacer Skill.
     private float m_flDisplacerDamage = 100.0f; // Damage dealt by the displacer portal.
     private float m_flDisplacerRadius = 600.0f; // Radius of the displacer portal damage.
-    private float m_flDisplacerCooldown = 90.0f; // Base cooldown between displacer portals.
+    private float m_flDisplacerCooldown = 60.0f; // Base cooldown between displacer portals.
 
     // Lightning Strike Skill.
     private float m_flLightningStrikeRadius = 150.0f * 16.0f; // Radius of the area strike in units.
+    private float m_flLightningBaseDamage = 0.10f; // Base fraction of the hit damage dealt as lightning damage.
     private bool m_bLightningActive = false; // Re-entrancy guard: prevents RadiusDamage from triggering another strike on nearby enemies.
 
     // Timers.
@@ -112,13 +113,12 @@ class ShockRifleData
         if(m_pStats is null)
             return 1.0f; // Normal damage if no stats.
 
-        float lightningDamage = 1.0f; // Default damage multiplier.
-            
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_SHOCK_LIGHTNING);
-        float skillPower = SKILL_SHOCK_LIGHTNING; // Bonus damage based on skill level.
-        float modifier = skillPower * skillLevel;
+        if(skillLevel <= 0)
+            return 0.0f;
 
-        return modifier;
+        // Base share of hit damage at level 1, each further level adds a percentage of that base.
+        return m_flLightningBaseDamage * (1.0f + SKILL_SHOCK_LIGHTNING * (skillLevel - 1.0f));
     }
 
     float GetScaledDisplacerCooldown()

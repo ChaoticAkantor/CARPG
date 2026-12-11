@@ -35,6 +35,8 @@ class SentryData
 {
     // Sentry.
     private EHandle m_hSentry;
+    private EHandle m_hSentry2; // Second sentry, from the Second Sentry skill.
+    private float m_flSecondSentryBaseDamage = 0.50f; // Second sentry percent of first sentry's base damage.
     private bool m_bActive = false;
     private float m_flAbilityMax = 250.0f; // Base max duration.
     private float m_flAbilityRechargeTime = 15.0f; // Seconds to fully recharge from empty.
@@ -43,10 +45,10 @@ class SentryData
     private float m_flHealRadius = 50.0f * 16.0f; // Sentry heal radius (ft converted to units).
     private float m_flAbilityDrain = 1.0f; // Ability drain per interval.
     private float m_flDrainInterval = 0.1f; // Ability drain interval in seconds.
-    private float m_flRecallEnergyCost = 0.25f; // Ability percentage cost to recall.
+    private float m_flRecallEnergyCost = 0.30f; // Ability percentage cost to recall.
 
     // Rocket Class Skill.
-    private float m_flBaseRocketInterval = 70.0f; // Base interval between rocket shots. Reduced by skill.
+    private float m_flBaseRocketInterval = 60.0f; // Base interval between rocket shots. Reduced by skill.
 
     // Timers.
     private float m_flAbilityCharge = 0.0f;
@@ -58,6 +60,7 @@ class SentryData
     private float m_flNextVisualUpdate = 0.0f;
     private float m_flVisualUpdateInterval = 1.0f; // Time between visual updates. Same as heal rate.
     private float m_flCurrentRocketCooldown = 0.0f;
+    private float m_flSecondRocketCooldown = 0.0f;
     private Vector m_vAuraColor = Vector(0, 255, 0); // Green color for healing.
 
     private ClassStats@ m_pStats = null;
@@ -166,7 +169,7 @@ class SentryData
             return m_flBaseRocketInterval;
 
         float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ENGINEER_ROCKETS);
-        float interval = m_flBaseRocketInterval * (1.0f - (SKILL_ENGINEER_ROCKETS * skillLevel));
+        float interval = m_flBaseRocketInterval * Math.max(0.05f, 1.0f - (SKILL_ENGINEER_ROCKETS * skillLevel));
 
         return Math.max(m_flBaseRocketInterval * 0.05f, interval);
     }
@@ -181,13 +184,8 @@ class SentryData
 
     void RocketTimerTick()
     {
-        if(m_flCurrentRocketCooldown <= 0.0f)
-            return;
-
-        m_flCurrentRocketCooldown -= flSchedulerInterval;
-
-        if(m_flCurrentRocketCooldown < 0.0f)
-            m_flCurrentRocketCooldown = 0.0f;
+        m_flCurrentRocketCooldown = Math.max(0.0f, m_flCurrentRocketCooldown - flSchedulerInterval);
+        m_flSecondRocketCooldown = Math.max(0.0f, m_flSecondRocketCooldown - flSchedulerInterval);
     }
 
     CBaseEntity@ GetSentryEntity()
@@ -206,6 +204,20 @@ class SentryData
 
         if(m_bActive)
         {
+            // With the second sentry skill, activating again places a second sentry before recalling.
+            if(CanPlaceSecondSentry())
+            {
+                CBaseEntity@ pSecond = CreateSentry(pPlayer);
+                if(pSecond !is null)
+                {
+                    m_hSentry2 = EHandle(pSecond);
+                    m_flLastToggleTime = currentTime;
+                    g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_WEAPON, strSentryCreate, 1.0f, ATTN_NORM);
+                    g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Second Sentry Deployed!\n");
+                }
+                return;
+            }
+
             DestroySentry(pPlayer);
             return;
         }
@@ -235,12 +247,38 @@ class SentryData
 
     private void SpawnSentry(CBasePlayer@ pPlayer)
     {
+        CBaseEntity@ pSentry = CreateSentry(pPlayer);
+        if(pSentry !is null)
+        {
+            m_hSentry = EHandle(pSentry);
+
+            g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_WEAPON, strSentryCreate, 1.0f, ATTN_NORM);
+            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Sentry Deployed!\n");
+
+            m_bActive = true;
+            m_flNextDrain = 0.0f;
+            m_flNextHeal = 0.0f;
+            m_flNextVisualUpdate = 0.0f;
+        }
+    }
+
+    // Creates a sentry in front of the player. Returns null if there is no valid space to place it.
+    private CBaseEntity@ CreateSentry(CBasePlayer@ pPlayer)
+    {
         Vector vecSrc = pPlayer.GetGunPosition();
         Vector spawnForward, spawnRight, spawnUp;
         g_EngineFuncs.AngleVectors(pPlayer.pev.v_angle, spawnForward, spawnRight, spawnUp);
         
-        vecSrc = vecSrc + (spawnForward * 64);
-        vecSrc.z -= 32;
+        Vector vecTarget = vecSrc + (spawnForward * 64);
+        vecTarget.z -= 32;
+
+        // Pull the placement point back if a wall is in the way.
+        TraceResult trWall;
+        g_Utility.TraceLine(vecSrc, vecTarget, ignore_monsters, pPlayer.edict(), trWall);
+        if(trWall.flFraction < 1.0f)
+            vecTarget = trWall.vecEndPos - (spawnForward * 16.0f);
+
+        vecSrc = vecTarget;
         
         dictionary keys;
         keys["origin"] = vecSrc.ToString();
@@ -263,21 +301,46 @@ class SentryData
             g_EntityFuncs.SetSize(pSentry.pev, pSentry.pev.mins * SENTRY_HULL_MODIFIER, pSentry.pev.maxs * SENTRY_HULL_MODIFIER);
             g_EntityFuncs.SetOrigin(pSentry, pSentry.pev.origin); // Refresh entity origin.
 
-            //@pSentry.pev.owner = @pPlayer.edict(); // Set player as owner.
-
             // Sentry won't wake unless touched or damaged, regardless of spawnflags. Gently encourage it :P.
             pSentry.TakeDamage(pPlayer.pev, pPlayer.pev, 0.0f, DMG_GENERIC);
-
-            m_hSentry = EHandle(pSentry);
-
-            g_SoundSystem.EmitSound(pPlayer.edict(), CHAN_WEAPON, strSentryCreate, 1.0f, ATTN_NORM);
-            g_PlayerFuncs.ClientPrint(pPlayer, HUD_PRINTCENTER, "Sentry Deployed!\n");
-
-            m_bActive = true;
-            m_flNextDrain = 0.0f;
-            m_flNextHeal = 0.0f;
-            m_flNextVisualUpdate = 0.0f;
         }
+        return pSentry;
+    }
+
+    // The second sentry can be placed while the first is active, if the skill is learned.
+    bool CanPlaceSecondSentry()
+    {
+        return m_bActive && !IsSecondActive() && m_pStats !is null
+            && m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_SECONDSENTRY) > 0;
+    }
+
+    bool IsSecondActive()
+    {
+        CBaseEntity@ pSecond = m_hSentry2.GetEntity();
+        return pSecond !is null && pSecond.IsAlive();
+    }
+
+    bool IsSecondSentry(CBaseEntity@ pEntity)
+    {
+        return pEntity !is null && m_hSentry2.IsValid() && m_hSentry2.GetEntity() is pEntity;
+    }
+
+    // Damage multiplier of the second sentry relative to the first: 50% at level 1, +10% per extra level.
+    float GetSecondSentryDamageScale()
+    {
+        if(m_pStats is null)
+            return m_flSecondSentryBaseDamage;
+
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ENGINEER_SECONDSENTRY);
+        return m_flSecondSentryBaseDamage + Math.max(0.0f, skillLevel - 1.0f) * SKILL_ENGINEER_SECONDSENTRY;
+    }
+
+    private void RemoveSecondSentry()
+    {
+        CBaseEntity@ pSecond = m_hSentry2.GetEntity();
+        if(pSecond !is null)
+            g_EntityFuncs.Remove(pSecond);
+        m_hSentry2 = null;
     }
 
     void DestroySentry(CBasePlayer@ pPlayer)
@@ -295,6 +358,7 @@ class SentryData
             }
             
             // Always ensure we reset the state.
+            RemoveSecondSentry();
             m_bActive = false;
             m_hSentry = null;
             return;
@@ -302,6 +366,7 @@ class SentryData
         
         if(!m_bActive)
         {
+            RemoveSecondSentry();
             m_bActive = false;
             m_hSentry = null;
             return;
@@ -332,6 +397,7 @@ class SentryData
         }
 
         // Always ensure we reset the state properly.
+        RemoveSecondSentry();
         m_bActive = false;
         m_hSentry = null;
     }
@@ -391,6 +457,7 @@ class SentryData
             }
             
             // Always ensure we reset the active state and clear the handle.
+            RemoveSecondSentry();
             m_bActive = false;
             m_hSentry = null;
         }
@@ -408,7 +475,7 @@ class SentryData
             m_flAbilityCharge = GetScaledSentryDuration();
     }
 
-    void FireRockets(CBaseEntity@ pSentry)
+    void FireRockets(CBaseEntity@ pSentry, bool bSecond)
     {
         if(pSentry is null || m_pStats is null)
             return;
@@ -416,7 +483,7 @@ class SentryData
         if(m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_ROCKETS) <= 0)
             return;
 
-        if(m_flCurrentRocketCooldown > 0.0f)
+        if((bSecond ? m_flSecondRocketCooldown : m_flCurrentRocketCooldown) > 0.0f)
             return;
 
         CBaseMonster@ pMonster = cast<CBaseMonster@>(pSentry);
@@ -444,7 +511,10 @@ class SentryData
         g_EntityFuncs.DispatchSpawn(pRocket.edict());
         pRocket.pev.velocity = vecDirection * 1000.0f;
         pRocket.pev.angles = vecAngles;
-        m_flCurrentRocketCooldown = GetRocketInterval();
+        if(bSecond)
+            m_flSecondRocketCooldown = GetRocketInterval();
+        else
+            m_flCurrentRocketCooldown = GetRocketInterval();
     }
 
     void Update(CBasePlayer@ pPlayer)
@@ -471,9 +541,12 @@ class SentryData
 
         float currentTime = g_Engine.time;
 
-        FireRockets(pSentry);
-        SentryHeal(pSentry);
+        FireRockets(pSentry, false);
+        SentryHeal(pSentry, IsSecondActive() ? m_hSentry2.GetEntity() : null);
         UpdateVisualEffect(pPlayer);
+        UpdateSecondSentry(pPlayer);
+        if(m_hSentry2.IsValid())
+            FireRockets(m_hSentry2.GetEntity(), true);
 
         // Handle energy drain.
         // Also catch g_Engine.time going backwards (map restart), which would otherwise stall the drain.
@@ -512,7 +585,35 @@ class SentryData
         }
     }
 
-    private void SentryHeal(CBaseEntity@ pSentry)
+    private void UpdateSecondSentry(CBasePlayer@ pPlayer)
+    {
+        if(!m_hSentry2.IsValid())
+            return;
+
+        CBaseEntity@ pSecond = m_hSentry2.GetEntity();
+        if(pSecond is null || !pSecond.IsAlive() || m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_SECONDSENTRY) <= 0)
+        {
+            RemoveSecondSentry();
+            return;
+        }
+
+        ApplyMinionGlow(pSecond, pPlayer);
+
+        if(pSecond.pev.frags > 0)
+        {
+            pPlayer.pev.frags += pSecond.pev.frags;
+            pSecond.pev.frags = 0;
+        }
+
+        CBaseMonster@ pMonster = cast<CBaseMonster@>(pSecond);
+        if(pMonster !is null)
+        {
+            pMonster.pev.framerate = GetScaledAnimationSpeed();
+            pMonster.m_flFieldOfView = -1.0;
+        }
+    }
+
+    private void SentryHeal(CBaseEntity@ pSentry, CBaseEntity@ pSecond)
     {
         if(m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_MINIHEALAURA) <= 0)
             return;
@@ -524,24 +625,20 @@ class SentryData
         m_flNextHeal = currentTime + m_flHealInterval;
         float healAmount = 0.0f;
 
-        // The sentry should include itself when healing.
-        if(pSentry.pev.health < pSentry.pev.max_health)
-        {
-            // Sentry self-healing is modified.
-            float healthMaxPercent = pSentry.pev.max_health / 100.0f; // Calculate senty's max health as percentage.
-            healAmount = GetScaledHealAmount() * healthMaxPercent; // Calculate heal amount based on sentry's max health and scaling.
-            pSentry.pev.health = Math.min(pSentry.pev.health + (healAmount * m_flSelfHealModifier), pSentry.pev.max_health);
-        }
-
-        ApplyHealEffect(pSentry); // Do regen effect on sentry.
+        // Each sentry includes itself when healing.
+        HealSentrySelf(pSentry);
+        if(pSecond !is null)
+            HealSentrySelf(pSecond);
 
         for(int i = 1; i <= g_Engine.maxClients; i++)
         {
             CBasePlayer@ pTarget = g_PlayerFuncs.FindPlayerByIndex(i);
             if(pTarget !is null && pTarget.IsConnected() && pTarget.IsAlive())
             {
-                float distance = (pTarget.pev.origin - pSentry.pev.origin).Length();
-                if(distance <= m_flHealRadius)
+                // Overlapping auras do not stack, players are healed once per pulse.
+                bool inRange = (pTarget.pev.origin - pSentry.pev.origin).Length() <= m_flHealRadius
+                    || (pSecond !is null && (pTarget.pev.origin - pSecond.pev.origin).Length() <= m_flHealRadius);
+                if(inRange)
                 {
                     if(pTarget.pev.health < pTarget.pev.max_health)
                     {
@@ -554,6 +651,19 @@ class SentryData
                 }
             }
         }
+    }
+
+    private void HealSentrySelf(CBaseEntity@ pSentry)
+    {
+        if(pSentry.pev.health < pSentry.pev.max_health)
+        {
+            // Sentry self-healing is modified.
+            float healthMaxPercent = pSentry.pev.max_health / 100.0f; // Calculate senty's max health as percentage.
+            float healAmount = GetScaledHealAmount() * healthMaxPercent; // Calculate heal amount based on sentry's max health and scaling.
+            pSentry.pev.health = Math.min(pSentry.pev.health + (healAmount * m_flSelfHealModifier), pSentry.pev.max_health);
+        }
+
+        ApplyHealEffect(pSentry); // Do regen effect on sentry.
     }
 
     private void ApplyHealEffect(CBaseEntity@ target)
@@ -602,12 +712,19 @@ class SentryData
         // Ensure glow effect is maintained.
         ApplyMinionGlow(pSentry, pPlayer);
 
+        if(m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_MINIHEALAURA) <= 0)
+            return;
+
+        DrawAuraEffects(pSentry);
+        if(IsSecondActive())
+            DrawAuraEffects(m_hSentry2.GetEntity());
+    }
+
+    private void DrawAuraEffects(CBaseEntity@ pSentry)
+    {
         Vector pos = pSentry.pev.origin;
         Vector mins = pos - Vector(16, 16, 0);
         Vector maxs = pos + Vector(16, 16, 64);
-
-        if(m_pStats.GetSkillLevel(SkillID::SKILL_ENGINEER_MINIHEALAURA) <= 0)
-            return;
             
         // Aura Beam Cylinder Effect.
         NetworkMessage auramsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, pos);

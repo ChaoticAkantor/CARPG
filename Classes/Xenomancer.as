@@ -125,7 +125,7 @@ class XenMinionData
 
     // Ability variables.
     private float m_flMinionPointMax = 100.0f; // Max pool for minions, can be increased with skill.
-    private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
+    private float m_flAbilityRechargeTime = 70.0f; // Seconds to fully recharge the entire max pool from empty.
     private float m_flBaseHealth = 100.0; // Base health of Minions, currently the same for all of them.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
 
@@ -681,7 +681,7 @@ class XenMinionData
         // Apply the glowing effect.
         pMinion.pev.renderfx = kRenderFxGlowShell; // Glow shell.
         pMinion.pev.rendermode = kRenderNormal; // Render mode.
-        pMinion.pev.renderamt = 1; // Shell thickness.
+        pMinion.pev.renderamt = 5; // Shell thickness.
         pMinion.pev.rendercolor = GetMinionGlowColor(pPlayer, Vector(100, 250, 150)); // Default Lime.
     }
     

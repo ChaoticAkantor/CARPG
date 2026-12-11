@@ -142,7 +142,7 @@ class NecroMinionData
 
     // Monster variables.
     private float m_flMinionPointMax = 100.0f; // Max ability charge. Can be increased with skill.
-    private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
+    private float m_flAbilityRechargeTime = 70.0f; // Seconds to fully recharge the entire max pool from empty.
     private float m_flBaseHealth = 100.0f; // Base health of Minions, currently the same for all of them.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
 
@@ -718,7 +718,7 @@ class NecroMinionData
             // Make the rat glow to show it's friendly (different color from minions).
             pRat.pev.renderfx = kRenderFxGlowShell;
             pRat.pev.rendermode = kRenderNormal;
-            pRat.pev.renderamt = 1;
+            pRat.pev.renderamt = 5;
             pRat.pev.rendercolor = GetMinionGlowColor(pPlayer, Vector(255, 195, 205)); // Default Peach.
         }
     }

@@ -127,11 +127,16 @@ class MinionData
 
     // Monster variables.
     private float m_flMinionPointMax = 100.0f; // Max pool for minions. Can be increased with skill.
-    private float m_flAbilityRechargeTime = 90.0f; // Seconds to fully recharge the entire max pool from empty.
+    private float m_flAbilityRechargeTime = 70.0f; // Seconds to fully recharge the entire max pool from empty.
     private float m_flHealthRegenInterval = 1.0f; // Interval for regen.
 
-    // Damage reduction skill.
+    // Damage reduction aura skill.
     private float m_flDamageReductionCap = 0.90f; // Percent to cap damage reduction at.
+    private float m_flAuraRange = 250.0f * 16.0f; // Max range of the aura around each minion.
+    private float m_flAuraInterval = 0.5f; // Seconds between aura ring effects.
+    private float m_flAuraBeamLife = 0.5f; // Ring lifetime, shorter means the ring expands less.
+    private Vector m_vAuraColor = Vector(0, 160, 255); // Aura ring colour.
+    private float m_flNextAuraTime = 0.0f;
 
     // Support Abilities.
     private float m_flSupportThrowSpeed = 150.0f; // Forward speed support items are thrown at.
@@ -311,25 +316,75 @@ class MinionData
         return modifier;
     }
 
-    // Damage reduction, as a modifier.
+    // Damage reduction, as a modifier. Applied by the minion aura and never stacks.
     float GetDamageReduction()
     {
         if(m_pStats is null)
             return 0.0f;
 
-        int aliveMinions = 0;
+        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION);
+        float skillPower = SKILL_ROBOMANCER_DAMAGEREDUCTION;
+
+        return Math.clamp(0.0f, m_flDamageReductionCap, skillPower * skillLevel); // Cap damage reduction.
+    }
+
+    float GetAuraRange() { return m_flAuraRange; }
+
+    // True if the target is within the aura range of any living minion.
+    bool IsInAura(CBaseEntity@ pTarget)
+    {
+        if(pTarget is null)
+            return false;
+
         for(uint i = 0; i < m_hMinions.length(); i++)
         {
             CBaseEntity@ pMinion = m_hMinions[i].hMinion.GetEntity();
-            if(pMinion !is null && pMinion.IsAlive() && pMinion.pev.health > 0 && pMinion.pev.deadflag == DEAD_NO)
-                aliveMinions++;
+            if(pMinion !is null && pMinion.IsAlive() && pMinion.pev.health > 0 && pMinion.pev.deadflag == DEAD_NO
+                && (pMinion.pev.origin - pTarget.pev.origin).Length() <= m_flAuraRange)
+                return true;
         }
+        return false;
+    }
 
-        float skillLevel = m_pStats.GetEffectiveSkillLevel(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION);
-        float skillPower = SKILL_ROBOMANCER_DAMAGEREDUCTION;
-        float damageReduction = skillPower * skillLevel * aliveMinions;
+    // Draws the aura ring around each living minion.
+    void ProcessAura()
+    {
+        if(m_pStats is null || m_pStats.GetSkillLevel(SkillID::SKILL_ROBOMANCER_DAMAGEREDUCTION) <= 0)
+            return;
 
-        return Math.clamp(0.0f, m_flDamageReductionCap, damageReduction); // Cap damage reduction.
+        float now = g_Engine.time;
+        if(now < m_flNextAuraTime)
+            return;
+        m_flNextAuraTime = now + m_flAuraInterval;
+
+        for(uint i = 0; i < m_hMinions.length(); i++)
+        {
+            CBaseEntity@ pMinion = m_hMinions[i].hMinion.GetEntity();
+            if(pMinion is null || !pMinion.IsAlive() || pMinion.pev.health <= 0 || pMinion.pev.deadflag != DEAD_NO)
+                continue;
+
+            Vector pos = pMinion.pev.origin;
+            NetworkMessage ringmsg(MSG_PVS, NetworkMessages::SVC_TEMPENTITY, pos);
+                ringmsg.WriteByte(TE_BEAMCYLINDER);
+                ringmsg.WriteCoord(pos.x);
+                ringmsg.WriteCoord(pos.y);
+                ringmsg.WriteCoord(pos.z);
+                ringmsg.WriteCoord(pos.x);
+                ringmsg.WriteCoord(pos.y);
+                ringmsg.WriteCoord(pos.z + 32); // Height.
+                ringmsg.WriteShort(GetModelIndex(strHealAuraSprite));
+                ringmsg.WriteByte(0); // Starting frame.
+                ringmsg.WriteByte(0); // Frame rate (no effect).
+                ringmsg.WriteByte(uint8(m_flAuraBeamLife * 10)); // Life * 0.1s.
+                ringmsg.WriteByte(32); // Width.
+                ringmsg.WriteByte(0); // Noise (No effect).
+                ringmsg.WriteByte(int(m_vAuraColor.x));
+                ringmsg.WriteByte(int(m_vAuraColor.y));
+                ringmsg.WriteByte(int(m_vAuraColor.z));
+                ringmsg.WriteByte(128); // Brightness.
+                ringmsg.WriteByte(0); // Scroll speed (no effect).
+            ringmsg.End();
+        }
     }
 
     float GetFabricationStrength() // Get fabrication strength based on skill level.
@@ -923,7 +978,7 @@ class MinionData
         // Apply the glowing effect.
         pMinion.pev.renderfx = kRenderFxGlowShell; // Effect.
         pMinion.pev.rendermode = kRenderNormal; // Render mode.
-        pMinion.pev.renderamt = 1; // Shell thickness.
+        pMinion.pev.renderamt = 5; // Shell thickness.
         pMinion.pev.rendercolor = GetMinionGlowColor(pPlayer, ROBO_GLOW_COLORS[minionType]);
     }
     
@@ -1182,7 +1237,34 @@ void UpdateRobomancers()
 
                 // Normal update for active minions.
                 Minion.RobotUpdate(pPlayer);
+                Minion.ProcessAura();
             }
         }
     }
+}
+
+// Highest Robomancer aura reduction covering a player. Auras from different minions never stack.
+float GetRoboAuraDamageReduction(CBasePlayer@ pPlayer)
+{
+    float best = 0.0f;
+    for(int i = 1; i <= g_Engine.maxClients; ++i)
+    {
+        CBasePlayer@ pOwner = g_PlayerFuncs.FindPlayerByIndex(i);
+        if(pOwner is null || !pOwner.IsConnected())
+            continue;
+
+        string ownerID = g_EngineFuncs.GetPlayerAuthId(pOwner.edict());
+        if(!g_PlayerMinions.exists(ownerID) || !g_PlayerRPGData.exists(ownerID))
+            continue;
+
+        PlayerData@ ownerData = cast<PlayerData@>(g_PlayerRPGData[ownerID]);
+        MinionData@ minions = cast<MinionData@>(g_PlayerMinions[ownerID]);
+        if(ownerData is null || minions is null || ownerData.GetCurrentClass() != PlayerClass::CLASS_ROBOMANCER)
+            continue;
+
+        float reduction = minions.GetDamageReduction();
+        if(reduction > best && minions.IsInAura(pPlayer))
+            best = reduction;
+    }
+    return best;
 }
